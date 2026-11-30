@@ -14,6 +14,7 @@ parser = argparse.ArgumentParser(
 )
 
 parser.add_argument("-d", "--days", action="store", default=1, type=int, help="Specifies how many days back to look for exhausted teams")
+parser.add_argument("-a", "--all", action="store_true", help="Ignore --days and include every team, including active teams and teams with no end_time")
 
 args = parser.parse_args()
 
@@ -25,7 +26,10 @@ delta = timedelta(days=args.days)
 query_end_date_start = now - delta
 
 with app.app_context():
-    res = Team.query.filter(Team.end_time >= query_end_date_start, Team.end_time < now).all()
+    if args.all:
+        res = Team.query.all()
+    else:
+        res = Team.query.filter(Team.end_time >= query_end_date_start, Team.end_time < now).all()
     for team in res:
         challenges = Challenge.query.filter(Challenge.event == team.event).all()
         for challenge in challenges:
@@ -33,5 +37,7 @@ with app.app_context():
 
         for member in team.members:
             workspace_ctr = IndvidualContainer.get_user_indvidual_container(member.user_id)
+            if workspace_ctr is None:
+                continue
             workspace_ctr.disconnect_from_networks()
-            workspace_ctr.recycle()
+            workspace_ctr.delete()
