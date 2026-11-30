@@ -7,6 +7,7 @@ from CTFd.plugins.ng.challenge.models.Challenge import Challenge
 from CTFd.plugins.ng.containers.models.ContainerInstance import ContainerInstance
 from CTFd.plugins.ng.containers.models.IndvidualContainer import IndvidualContainer
 from CTFd.plugins.ng.core.utils import utc_now
+import docker  # must come after CTFd so gevent monkey-patches ssl first
 
 parser = argparse.ArgumentParser(
     prog="recycle_workspaces",
@@ -39,5 +40,8 @@ with app.app_context():
             workspace_ctr = IndvidualContainer.get_user_indvidual_container(member.user_id)
             if workspace_ctr is None:
                 continue
-            workspace_ctr.disconnect_from_networks()
+            try:
+                workspace_ctr.disconnect_from_networks()
+            except docker.errors.NotFound:
+                pass  # container already gone; delete() still removes the stale DB row
             workspace_ctr.delete()
