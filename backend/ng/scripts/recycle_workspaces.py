@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import argparse
-import docker
 from datetime import timedelta
 from CTFd import create_app, CTFdFlask
 from CTFd.plugins.ng.team.models.Team import Team
@@ -8,6 +7,7 @@ from CTFd.plugins.ng.challenge.models.Challenge import Challenge
 from CTFd.plugins.ng.containers.models.ContainerInstance import ContainerInstance
 from CTFd.plugins.ng.containers.models.IndvidualContainer import IndvidualContainer
 from CTFd.plugins.ng.core.utils import utc_now
+import docker  # must come after CTFd so gevent monkey-patches ssl first
 
 parser = argparse.ArgumentParser(
     prog="recycle_workspaces",
