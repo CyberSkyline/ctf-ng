@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import docker
 from datetime import timedelta
 from CTFd import create_app, CTFdFlask
 from CTFd.plugins.ng.team.models.Team import Team
@@ -39,5 +40,8 @@ with app.app_context():
             workspace_ctr = IndvidualContainer.get_user_indvidual_container(member.user_id)
             if workspace_ctr is None:
                 continue
-            workspace_ctr.disconnect_from_networks()
+            try:
+                workspace_ctr.disconnect_from_networks()
+            except docker.errors.NotFound:
+                pass  # container already gone; delete() still removes the stale DB row
             workspace_ctr.delete()
