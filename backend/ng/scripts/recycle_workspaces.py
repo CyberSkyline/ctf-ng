@@ -9,8 +9,8 @@ from CTFd.plugins.ng.containers.models.IndvidualContainer import IndvidualContai
 from CTFd.plugins.ng.core.utils import utc_now
 
 parser = argparse.ArgumentParser(
-    prog="stop-exhausted-teams",
-    description="Stops containers for teams that have exhausted their time"
+    prog="recycle_workspaces",
+    description="Recycles workspaces for exhausted teams"
 )
 
 parser.add_argument("-d", "--days", action="store", default=1, type=int, help="Specifies how many days back to look for exhausted teams")
