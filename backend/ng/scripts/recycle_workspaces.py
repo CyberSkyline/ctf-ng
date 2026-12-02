@@ -42,6 +42,7 @@ with app.app_context():
                 continue
             try:
                 workspace_ctr.disconnect_from_networks()
-            except docker.errors.NotFound:
-                pass  # container already gone; delete() still removes the stale DB row
+            except docker.errors.APIError:
+                # 404: container already gone. 500: network removed/detached mid-run. delete() still cleans up.
+                pass
             workspace_ctr.delete()
