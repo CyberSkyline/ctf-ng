@@ -1,0 +1,35 @@
+- name: Check and pull event container images
+
+  # Survey vars: ctfd_event_id (String) or ctfd_event_name (String),
+  # ctfd_images_pull (Boolean, optional)
+  # Leave ctfd_images_pull unset to just report which images each docker host is missing
+
+  hosts: manager
+  tasks:
+    - ansible.builtin.include_tasks: tasks/find-ctfd-container.yml
+
+    - name: Run event_images.py in {{ ctfd_container }}
+      ansible.builtin.shell: |
+        docker exec -i -e SCRIPT=true -e PYTHONPATH=/opt/CTFd/ {{ ctfd_container | quote }} /bin/bash -c '
+          if [ -f /opt/CTFd/conf/ctfd/init_secrets.py ]; then
+            eval "$(python3 /opt/CTFd/conf/ctfd/init_secrets.py)"
+          fi
+          exec python3 -c "import json, runpy, sys; sys.argv = sys.argv[1:] + json.load(sys.stdin); runpy.run_path(sys.argv[0], run_name=__name__)" \
+            /opt/CTFd/CTFd/plugins/ng/scripts/event_images.py'
+      args:
+        stdin: >-
+          {{ ((['--event-id', ctfd_event_id | string] if ctfd_event_id | default('', true) else [])
+              + (['--name', ctfd_event_name] if ctfd_event_name | default('', true) else [])
+              + (['--pull'] if ctfd_images_pull | default(false) | bool else [])) | to_json }}
+      delegate_to: "{{ ctfd_node_host }}"
+      register: images_result
+      failed_when: false
+
+    - name: Show result
+      ansible.builtin.debug:
+        msg: "{{ images_result.stdout_lines + (images_result.stderr_lines if images_result.rc != 0 else []) }}"
+
+    - name: Fail if the script reported an error
+      ansible.builtin.fail:
+        msg: Script failed, see the output above
+      when: images_result.rc != 0
