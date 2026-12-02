@@ -78,6 +78,21 @@ services:
     entrypoint: /bin/bash
     command: -c "/opt/nginx/conf/init_ssl.sh && nginx -g 'daemon off;'"
 
+  cache:
+    image: redis:7-alpine
+    user: "999:999"
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+    volumes:
+      - type: bind
+        source: ${EFS_PATH}/redis
+        target: /data
+    networks:
+      - ctf-network
+      - ctf-internal
+
   grafana:
     image: grafana/grafana:12.3.1
     deploy:
