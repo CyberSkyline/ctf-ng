@@ -201,6 +201,29 @@ export interface ScoreEvent {
   timestamp: string;
 }
 
+export interface ContainerImageOnHost {
+  id: string;
+  created: string | null;
+  size: number | null;
+}
+
+export type ContainerImageStatus = 'synced' | 'missing' | 'mismatch' | 'unknown';
+
+export interface ContainerImage {
+  image: string;
+  workspace: boolean;
+  status: ContainerImageStatus;
+  events: { id: number; name: string }[];
+  challenges: { id: number; name: string }[];
+  hosts: Record<string, ContainerImageOnHost | null>; // null when missing or the host is unreachable
+}
+
+export interface ContainerImageListing {
+  hosts: string[];
+  unreachable: string[];
+  images: ContainerImage[];
+}
+
 export interface Deployment {
   id: number;
   blueprint: number;
