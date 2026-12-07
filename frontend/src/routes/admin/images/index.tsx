@@ -79,10 +79,11 @@ function ActionsCell({ data }: ICellRendererParams<ContainerImage>) {
 function hostColumn(host: string, unreachable: boolean): ColDef<ContainerImage> {
   return {
     headerName : host,
-    // Plain text value so the column can be filtered by present / missing / unreachable
+    // Plain text value so the column can be filtered by short image id, missing or unreachable
     valueGetter : ({ data }) => {
       if (unreachable) return 'unreachable';
-      return data?.hosts[host] ? 'present' : 'missing';
+      const onHost = data?.hosts[host];
+      return onHost ? onHost.id.replace('sha256:', '').slice(0, 12) : 'missing';
     },
     cellRenderer : ({ value, data }: ICellRendererParams<ContainerImage, string>) => {
       const onHost = data?.hosts[host];
@@ -90,11 +91,9 @@ function hostColumn(host: string, unreachable: boolean): ColDef<ContainerImage> 
         return <Text color={value === 'missing' ? COLOR_NEGATIVE : 'gray'}>{value}</Text>;
       }
       return (
-        <Text title={onHost.created ? `Created ${formatDate(onHost.created)}` : undefined}>
-          present
-          {' '}
-          <Code color="gray" size="1">{onHost.id.replace('sha256:', '').slice(0, 12)}</Code>
-        </Text>
+        <Code color="gray" size="1" title={onHost.created ? `Created ${formatDate(onHost.created)}` : undefined}>
+          {value}
+        </Code>
       );
     },
     filter : true,
