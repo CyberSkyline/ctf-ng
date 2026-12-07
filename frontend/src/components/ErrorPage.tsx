@@ -110,12 +110,35 @@ const ERRORS: Record<string, ErrorContent> = {
     title : 'Your identity provider rejected the login attempt',
     description : (
       <>
-        {`Your identity provider returned an error instead of authenticating you in. `}
+        {`Your identity provider returned an error instead of logging you in. `}
         <TocContact />
       </>
     ),
     icon : TbPlugConnectedX,
     actions : <SsoActions />,
+  },
+  sso_password_reset_blocked : {
+    title : 'Your password cannot be reset right now',
+    description : (
+      <>
+        {`Your identity provider stopped the login because your account needs a password reset, and
+          resetting it yourself is not allowed at this time. Logging in again will not fix this.
+          Please email the CISA Technical Operations Center at `}
+        <RadixLink asChild>
+          <Link to={`mailto:${TOC_EMAIL}`}>{TOC_EMAIL}</Link>
+        </RadixLink>
+        {` or call `}
+        <b>{TOC_PHONE}</b>
+        {` to have your password reset.`}
+      </>
+    ),
+    color : COLOR_WARNING,
+    icon : TbLockExclamation,
+    actions : (
+      <Button asChild size="3" variant="soft" color="gray">
+        <Link to="/login">Back to login</Link>
+      </Button>
+    ),
   },
   sso_card_error : {
     title : 'Your PIV/CAC card is required to log in',
@@ -139,7 +162,7 @@ const ERRORS: Record<string, ErrorContent> = {
     title : 'We could not log you in',
     description : (
       <>
-        {`Your identity provider authenticated you in but did not share the details we need to match you to an account. `}
+        {`Your identity provider logged you in but did not share the details we need to match you to an account. `}
         <TocContact />
       </>
     ),
