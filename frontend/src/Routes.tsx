@@ -34,6 +34,7 @@ import AdminChallenges from 'routes/admin/challenges';
 import AdminDashboard from 'routes/admin/dashboard';
 import AdminDeployments from 'routes/admin/deployments';
 import AdminEvents from 'routes/admin/events';
+import AdminImages from 'routes/admin/images';
 import AdminLayout from 'routes/admin/layout';
 import AdminReports from 'routes/admin/reports';
 import AdminSponsors from 'routes/admin/sponsors';
@@ -92,6 +93,7 @@ function Routes() {
         { path : 'teams', element : <AdminTeams /> },
         { path : 'challenges', element : <AdminChallenges /> },
         { path : 'deployments', element : <AdminDeployments /> },
+        { path : 'images', element : <AdminImages /> },
         { path : 'announcements', element : <AdminAnnouncements /> },
         { path : 'tickets', element : <AdminTickets /> },
         { path : 'tags', element : <AdminTags /> },
