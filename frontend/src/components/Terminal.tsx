@@ -2,23 +2,43 @@ import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal as XTerm } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
 import { useCallback, useEffect, useRef } from 'react';
+import { twMerge } from 'tailwind-merge';
 
-export default function Terminal({ containerId }: { containerId: number }) {
+interface TerminalProps {
+  /** WebSocket path of the exec endpoint to connect to. */
+  url: string;
+  /** Enable xterm's screen reader support (renders an accessible text buffer). */
+  screenReaderMode?: boolean;
+  /** Called each time the socket successfully connects. */
+  onConnect?: () => void;
+  className?: string;
+}
+
+export default function Terminal({
+  url, screenReaderMode = false, onConnect, className,
+}: TerminalProps) {
   const termRef = useRef<HTMLDivElement>(null);
   const xtermRef = useRef<XTerm | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
+
+  // keep the latest callback without re-triggering the socket connection when it changes.
+  const onConnectRef = useRef(onConnect);
+  useEffect(() => {
+    onConnectRef.current = onConnect;
+  }, [ onConnect ]);
 
   // eslint-disable-next-line consistent-return
   const connectSocket = useCallback(() => {
     if (!xtermRef.current) return; // bail if we don't have a terminal to connect to.
 
-    // connect to the exec service for the given container.
-    const ws = new WebSocket(`/ng/admin/container/${containerId}/exec`);
+    // connect to the exec service endpoint.
+    const ws = new WebSocket(url);
     const term = xtermRef.current;
 
     ws.onopen = () => {
       // when socket connects, reset the terminal to remove any disconnected message.
       term.reset();
+      onConnectRef.current?.();
     };
 
     ws.onclose = (e) => {
@@ -35,7 +55,7 @@ export default function Terminal({ containerId }: { containerId: number }) {
     });
 
     socketRef.current = ws;
-  }, [ containerId ]);
+  }, [ url ]);
 
   useEffect(() => {
     if (!termRef.current) return;
@@ -44,6 +64,7 @@ export default function Terminal({ containerId }: { containerId: number }) {
       // if we don't have an existing terminal, create it.
       const term = new XTerm({
         fontFamily : 'monospace',
+        screenReaderMode,
       });
 
       // setup webgl addon for better performance.
@@ -81,9 +102,9 @@ export default function Terminal({ containerId }: { containerId: number }) {
         xtermRef.current = null;
       }
     };
-  }, [ connectSocket ]);
+  }, [ connectSocket, screenReaderMode ]);
 
   return (
-    <div ref={termRef} className="rounded overflow-clip" />
+    <div ref={termRef} className={twMerge('rounded overflow-clip', className)} />
   );
 }

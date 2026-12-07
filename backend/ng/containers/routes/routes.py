@@ -1,6 +1,7 @@
 from datetime import datetime
 from flask_restx import Namespace, Resource
 from ..controllers.vnc import forward_vnc
+from ..controllers.user_exec import user_exec
 from ..controllers.get_current_connected_challenge import get_current_connected_challenge
 from ...core import BusinessLogicError
 from ..models.IndvidualContainer import IndvidualContainer
@@ -30,6 +31,20 @@ class VncForward(Resource):
     @user_endpoint()
     def get(self, current_user):
         return forward_vnc(current_user.id)
+
+@container_namespace.route("/execforward")
+class ExecForward(Resource):
+    @container_namespace.doc(
+        description="Forward exec service info for the user's workspace to nginx. "
+                    "Only available to users with the accessibility flag. This should only be called by nginx",
+        responses={
+            200: "Sucess",
+            403: "Accessibility terminal not enabled for user"
+        }
+    )
+    @user_endpoint()
+    def get(self, current_user):
+        return user_exec(current_user)
 
 @container_namespace.route("/me/current_challenge")
 class GetCurrentChallenge(Resource):
