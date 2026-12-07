@@ -9,11 +9,18 @@ interface DockerHeaderRequest extends Request {
   headers : Headers & {
     'docker-id' : string,
     'psk' : string,
+    'exec-user'? : string,
+    'exec-cmd'? : string,
   }
 }
 
 wss.on('connection', (socket: WebSocket, request: DockerHeaderRequest) => {
-  const { 'docker-id' : dockerId, psk } = request.headers;
+  const {
+    'docker-id' : dockerId,
+    psk,
+    'exec-user' : execUser,
+    'exec-cmd' : execCmd,
+  } = request.headers;
 
   if (psk !== PSK) {
     socket.send('Unauthorized');
@@ -32,13 +39,14 @@ wss.on('connection', (socket: WebSocket, request: DockerHeaderRequest) => {
   const ctr = docker.getContainer(dockerId);
   (async () => {
     const exec = await ctr.exec({
-      Cmd : [ '/bin/sh' ],
-      User : 'root',
+      // Admin shells send no exec-user / exec-cmd and keep the original root /bin/sh behavior
+      Cmd : [ execCmd || '/bin/sh' ],
+      User : execUser || 'root',
       Tty : true,
       AttachStdin : true,
       AttachStderr : true,
       AttachStdout : true,
-      Env : [ 'HISTFILE=/dev/null' ],
+      Env : [ 'HISTFILE=/dev/null', 'TERM=xterm-256color' ],
     });
     const execStream = await exec.start({
       hijack : true,

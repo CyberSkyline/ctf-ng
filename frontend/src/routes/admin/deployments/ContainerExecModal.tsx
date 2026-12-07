@@ -16,7 +16,7 @@ export default function ContainerExecModal({ containerId }: {containerId: number
       )}
       className="!max-w-3xl"
     >
-      <Terminal containerId={containerId} />
+      <Terminal url={`/ng/admin/container/${containerId}/exec`} />
     </Modal>
   );
 }
