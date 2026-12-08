@@ -7,6 +7,7 @@ import {
   Text,
 } from '@radix-ui/themes';
 import HeaderContainer from 'components/HeaderContainer';
+import PageTitle from 'components/PageTitle';
 import EmailPreferences from './EmailPreferences';
 import NotificationPreferences from './NotificationPreferences';
 import SponsorInfo from './SponsorInfo';
@@ -18,7 +19,7 @@ export default function Profile() {
 
   return (
     <>
-      <title>Profile</title>
+      <PageTitle page="Profile" />
 
       <HeaderContainer>
         <Skeleton loading={!currentUser}>

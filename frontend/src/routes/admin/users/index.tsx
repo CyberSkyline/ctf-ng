@@ -4,6 +4,7 @@ import AdminGrid from 'components/AdminGrid';
 import RoleBadge from 'components/RoleBadge';
 import { Fragment } from 'react/jsx-runtime';
 import { Flex } from '@radix-ui/themes';
+import PageTitle from 'components/PageTitle';
 import UserSidebar from './UserSidebar';
 import CreateUserModal from './CreateUserModal';
 
@@ -84,7 +85,7 @@ const colDefs: ColDef<AdminUser>[] = [
 export default function AdminUsers() {
   return (
     <>
-      <title>Admin Users</title>
+      <PageTitle page="Admin Users" />
       <AdminGrid
         collectionKey="/admin/users"
         columnDefs={colDefs}

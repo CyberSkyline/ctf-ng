@@ -17,6 +17,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { chain } from 'lodash';
 import { useAuth } from '@/hooks/users';
 import { Link } from 'react-router';
+import PageTitle from 'components/PageTitle';
 import SearchField from './SearchField';
 
 function LoadingBox() {
@@ -80,7 +81,7 @@ export default function AvailableEvents() {
 
   return (
     <>
-      <title>Events</title>
+      <PageTitle page="Events" />
       <HeaderContainer>
         <Heading size="9">Events</Heading>
       </HeaderContainer>

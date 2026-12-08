@@ -16,6 +16,7 @@ import { isEmpty, map } from 'lodash';
 import PastEvents from 'routes/dashboard/PastEvents';
 import UpcomingEvents from 'routes/dashboard/UpcomingEvents';
 import EventCard from 'components/EventCard';
+import PageTitle from 'components/PageTitle';
 
 export default function Dashboard() {
   const { data, error } = useMyEvents();
@@ -38,12 +39,17 @@ export default function Dashboard() {
   );
 
   if (error) {
-    return <ErrorCallout>{error.message}</ErrorCallout>;
+    return (
+      <>
+        <PageTitle page="Dashboard" />
+        <ErrorCallout>{error.message}</ErrorCallout>
+      </>
+    );
   }
 
   return (
     <>
-      <title>Dashboard</title>
+      <PageTitle page="Dashboard" />
       {announcementError && <ErrorCallout className="mb-3">{announcementError.message}</ErrorCallout>}
       <HeaderContainer>
         {!isEmpty(announcements) && (

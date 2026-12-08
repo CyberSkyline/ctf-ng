@@ -14,6 +14,7 @@ import { useMyTickets } from '@/hooks/support';
 import type { Ticket } from '@/types';
 import { isUndefined } from 'lodash';
 import { ErrorCallout } from 'components/Callouts';
+import PageTitle from 'components/PageTitle';
 
 export default function Support() {
   const navigate = useNavigate();
@@ -38,7 +39,7 @@ export default function Support() {
 
   return (
     <Container size="4">
-      <title>Support Tickets</title>
+      <PageTitle page="Support Tickets" />
       {!isUndefined(error)
         ? <ErrorCallout>{error?.message}</ErrorCallout>
         : (

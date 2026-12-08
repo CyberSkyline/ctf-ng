@@ -2,6 +2,7 @@ import { ROUTEPREFIX } from '@/constants';
 import { Card, Inset } from '@radix-ui/themes';
 import { useTheme } from 'next-themes';
 import { useEffect } from 'react';
+import PageTitle from 'components/PageTitle';
 
 export default function AdminReports() {
   useEffect(() => {
@@ -14,7 +15,7 @@ export default function AdminReports() {
 
   return (
     <>
-      <title>Admin Reports</title>
+      <PageTitle page="Admin Reports" />
       <Card className="h-full w-full !flex flex-col">
         <Inset side="all" className="grow shrink">
           <iframe

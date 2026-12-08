@@ -14,6 +14,7 @@ import CopyButton from 'components/CopyButton';
 import type { ReactNode } from 'react';
 import type { IconType } from 'react-icons';
 import { TbAlertTriangle } from 'react-icons/tb';
+import PageTitle from 'components/PageTitle';
 
 interface ErrorDisplayProps {
   /** Short, plain-language summary of what went wrong. */
@@ -63,7 +64,7 @@ export default function ErrorDisplay({
       direction="column"
       p="3"
     >
-      <title>{title}</title>
+      <PageTitle page={title} />
       <Card size="3" className="w-full max-w-lg">
         <Flex direction="column" align="center" gap="4" px="2" py="4">
           <Flex

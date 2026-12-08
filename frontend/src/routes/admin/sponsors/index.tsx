@@ -4,6 +4,7 @@ import { ErrorCallout } from 'components/Callouts';
 import type { ColDef } from 'ag-grid-community';
 import type { Sponsor } from '@/types';
 import { Flex } from '@radix-ui/themes';
+import PageTitle from 'components/PageTitle';
 import SponsorSidebar from './SponsorSidebar';
 import SponsorModal from './SponsorModal';
 
@@ -33,7 +34,7 @@ export default function AdminSponsors() {
 
   return (
     <>
-      <title>Admin Sponsors</title>
+      <PageTitle page="Admin Sponsors" />
       <AdminGrid
         rowData={data || []}
         columnDefs={colDefs}

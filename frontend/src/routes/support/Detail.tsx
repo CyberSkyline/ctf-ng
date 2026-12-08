@@ -22,6 +22,7 @@ import { isNil, isUndefined, map } from 'lodash';
 import { useState } from 'react';
 import { TbArrowLeft } from 'react-icons/tb';
 import { useNavigate, useParams } from 'react-router';
+import PageTitle from 'components/PageTitle';
 
 export default function Detail() {
   const navigate = useNavigate();
@@ -35,25 +36,33 @@ export default function Detail() {
   const [ resolveLoading, setResolveLoading ] = useState<boolean>(false);
   const [ replyLoading, setReplyLoading ] = useState<boolean>(false);
 
-  if (isLoading || isLoadingUser) { return null; }
+  const pageTitle = <PageTitle page="Support Ticket Detail" />;
+
+  if (isLoading || isLoadingUser) { return pageTitle; }
 
   if (isNil(currentUser) || errorUser) {
     return (
-      <ErrorCallout>
-        {isUndefined(errorUser)
-          ? 'User could not be found'
-          : errorUser.message}
-      </ErrorCallout>
+      <>
+        {pageTitle}
+        <ErrorCallout>
+          {isUndefined(errorUser)
+            ? 'User could not be found'
+            : errorUser.message}
+        </ErrorCallout>
+      </>
     );
   }
 
   if (isNil(data) || errorMessages) {
     return (
-      <ErrorCallout>
-        {isUndefined(errorMessages)
-          ? 'The data for this ticket could not be found'
-          : errorMessages.message}
-      </ErrorCallout>
+      <>
+        {pageTitle}
+        <ErrorCallout>
+          {isUndefined(errorMessages)
+            ? 'The data for this ticket could not be found'
+            : errorMessages.message}
+        </ErrorCallout>
+      </>
     );
   }
 
@@ -93,7 +102,7 @@ export default function Detail() {
 
   return (
     <Container size="4">
-      <title>Support Ticket Detail</title>
+      {pageTitle}
       <Flex direction="row" gap="4">
         <Flex gap="3" direction="column" className="w-5/7">
           <Box maxWidth="200px">

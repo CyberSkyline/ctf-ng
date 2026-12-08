@@ -20,6 +20,7 @@ import { useState } from 'react';
 import { TbArrowLeft } from 'react-icons/tb';
 import { Link, useParams } from 'react-router';
 import { mutate } from 'swr';
+import PageTitle from 'components/PageTitle';
 import ChallengeHeader from './ChallengeHeader';
 import ChallengeQuestion from './ChallengeQuestion';
 import ConnectModal from './ConnectModal';
@@ -49,7 +50,7 @@ export default function ChallengeSidebar() {
 
   return (
     <Flex direction="column" gap="3" className="shrink-0 grow-0 lg:basis-128 h-full">
-      <title>{`${challenge?.name || 'Challenge'}`}</title>
+      <PageTitle page={challenge?.name || 'Challenge'} />
       <Card className="shrink-0">
         <Inset side="all" className="shrink-0">
           <ChallengeHeader>

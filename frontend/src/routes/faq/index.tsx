@@ -8,11 +8,13 @@ import {
 import { Link } from 'react-router';
 import Accordion from 'components/Accordion';
 import { PC_YEAR } from '@/constants';
+import PageTitle from 'components/PageTitle';
 import AdminFaqs from './AdminFaqs';
 
 export default function FAQPage() {
   return (
     <Container size="4">
+      <PageTitle page="FAQs" />
       <Flex gap="3" direction="column">
         <Heading>FAQs</Heading>
         <Accordion.Root
@@ -126,6 +128,7 @@ export default function FAQPage() {
             <Accordion.Content>
               <Text as="p">
                 If your Kali workspace becomes unresponsive, go to the
+                {' '}
                 <RadixLink asChild><Link to="/profile">profile page</Link></RadixLink>
                 {' '}
                 and use the Workspace - Restart option.

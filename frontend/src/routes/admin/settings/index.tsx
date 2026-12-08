@@ -5,6 +5,7 @@ import {
   Heading,
 } from '@radix-ui/themes';
 import { InfoCallout } from 'components/Callouts';
+import PageTitle from 'components/PageTitle';
 
 /**
  * Global application configuration forms for admins.
@@ -12,7 +13,7 @@ import { InfoCallout } from 'components/Callouts';
 export default function AdminSettings() {
   return (
     <Container size="4">
-      <title>Admin Settings</title>
+      <PageTitle page="Admin Settings" />
       <Flex direction="column" gap="4">
         <Box>
           <Heading>Section</Heading>

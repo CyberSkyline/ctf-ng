@@ -16,6 +16,7 @@ import { ErrorCallout, InfoCallout } from 'components/Callouts';
 import CertificateCallout from 'components/CertificateCallout';
 import EventHeader from 'components/EventHeader';
 import HeaderContainer from 'components/HeaderContainer';
+import PageTitle from 'components/PageTitle';
 import ChallengesTab from './OverviewTabs/ChallengesTab';
 import FeedbackTab from './OverviewTabs/FeedbackTab';
 import LeaderboardTab from './OverviewTabs/LeaderboardTab';
@@ -55,12 +56,17 @@ export default function Overview() {
   }
 
   if (error) {
-    return <ErrorCallout>{error.message}</ErrorCallout>;
+    return (
+      <>
+        <PageTitle page="Event Detail" />
+        <ErrorCallout>{error.message}</ErrorCallout>
+      </>
+    );
   }
 
   return (
     <>
-      <title>{`${data?.name || 'Event Detail'}`}</title>
+      <PageTitle page={data?.name || 'Event Detail'} />
       <HeaderContainer>
         {data && (
           <EventHeader
