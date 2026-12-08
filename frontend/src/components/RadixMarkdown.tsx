@@ -8,6 +8,7 @@ import {
   Table,
   Text,
 } from '@radix-ui/themes';
+import { type ReactNode, useMemo } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
@@ -43,12 +44,6 @@ const COMPONENTS: Components = {
   pre : ({ children }) => <pre className="[&>code]:block [&>code]:mb-2 [&>code]:!p-2">{children}</pre>,
   blockquote : ({ children }) => <Blockquote>{children}</Blockquote>,
   a : ({ href, children }) => <Link href={href} target="_blank" rel="noopener noreferrer">{children}</Link>,
-  h1 : ({ children }) => <Heading size="6" as="h1">{children}</Heading>,
-  h2 : ({ children }) => <Heading size="5" as="h2">{children}</Heading>,
-  h3 : ({ children }) => <Heading size="4" as="h3">{children}</Heading>,
-  h4 : ({ children }) => <Heading size="3" as="h4">{children}</Heading>,
-  h5 : ({ children }) => <Heading size="3" as="h5">{children}</Heading>,
-  h6 : ({ children }) => <Heading size="3" as="h6">{children}</Heading>,
   ul : ({ children }) => <ul className="list-disc list-inside mb-2 ms-2">{children}</ul>,
   ol : ({ children }) => <ol className="list-decimal list-inside mb-2 ms-2">{children}</ol>,
   li : ({ children }) => <Text asChild color="gray" mb="1"><li>{children}</li></Text>,
@@ -60,6 +55,19 @@ const COMPONENTS: Components = {
   td : ({ children }) => <Table.Cell>{children}</Table.Cell>,
 };
 
+const HEADING_SIZES = [ '6', '5', '4', '3', '3', '3' ] as const;
+
+/**
+ * Markdown h1-h6 as Radix headings. headingOffset shifts the rendered level down (capped at h6) so
+ * markdown can sit under the page's own headings (WCAG 1.3.1); the visual size follows the markdown level.
+ */
+function headingComponents(headingOffset: number): Components {
+  return Object.fromEntries(HEADING_SIZES.map((size, i) => {
+    const Tag = `h${Math.min(i + 1 + headingOffset, 6)}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+    return [ `h${i + 1}`, ({ children }: { children?: ReactNode }) => <Heading size={size} as={Tag}>{children}</Heading> ];
+  }));
+}
+
 // Suppress gray color to allow elements to inherit from parent in cases where that makes more sense (i.e. announcement callouts)
 const INHERIT_COLOR_COMPONENTS: Components = {
   ...COMPONENTS,
@@ -70,14 +78,21 @@ const INHERIT_COLOR_COMPONENTS: Components = {
 /**
  * Renders the given string as markdown using Radix UI components.
  * Defaults paragraph/list text to gray. Pass inheritColor to pick up a colored container's color instead.
+ * Pass headingOffset to render markdown headings that many levels lower (e.g. 1 turns # into h2).
  */
-export default function RadixMarkdown({ children, inheritColor = false }: {
+export default function RadixMarkdown({ children, inheritColor = false, headingOffset = 0 }: {
   children: string;
   inheritColor?: boolean;
+  headingOffset?: number;
 }) {
+  const components = useMemo(() => ({
+    ...(inheritColor ? INHERIT_COLOR_COMPONENTS : COMPONENTS),
+    ...headingComponents(headingOffset),
+  }), [ inheritColor, headingOffset ]);
+
   return (
     <ReactMarkdown
-      components={inheritColor ? INHERIT_COLOR_COMPONENTS : COMPONENTS}
+      components={components}
       remarkPlugins={[ remarkGfm ]}
       rehypePlugins={[ rehypeRaw, [ rehypeSanitize, SANITIZE_SCHEMA ] ]}
     >

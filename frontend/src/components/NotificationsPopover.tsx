@@ -151,7 +151,7 @@ export default function NotificationsPopover({ itemClassName, triggerClassName, 
           </Text>
           <Text size="1">{formatDate(notif.created_at, dateFormat)}</Text>
           {/* The control's description, so the message is read with it even when the subject is missing. */}
-          <div id={messageId} className="pt-2 text-sm"><RadixMarkdown>{notif.message}</RadixMarkdown></div>
+          <div id={messageId} className="pt-2 text-sm"><RadixMarkdown headingOffset={1}>{notif.message}</RadixMarkdown></div>
         </Flex>
       </Card>
     );

@@ -40,7 +40,7 @@ export default function EventHeader({
           <Heading as="h1" size="8">
             {name}
           </Heading>
-          <RadixMarkdown>
+          <RadixMarkdown headingOffset={1}>
             {description || ''}
           </RadixMarkdown>
         </Box>

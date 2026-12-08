@@ -132,7 +132,7 @@ export default function ChallengeSidebar() {
         <Inset side="all" className="shrink !overflow-y-auto">
           <Flex direction="column" gap="3" className="p-3">
             {challenge ? (
-              <RadixMarkdown>
+              <RadixMarkdown headingOffset={1}>
                 {challenge.description}
               </RadixMarkdown>
             ) : (
