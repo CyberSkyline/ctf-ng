@@ -1,4 +1,5 @@
 # backend/ng/user/controllers/authenticate.py
+import logging
 import os
 
 from CTFd.cache import clear_user_session
@@ -93,6 +94,7 @@ def okta_callback():
 
     error_msg = ""
     error_code = ""
+    log_level = logging.ERROR
 
     if okta_error:
         # Generic Okta error
@@ -101,10 +103,20 @@ def okta_callback():
             error_msg += f" - {okta_error_description}"
         error_code = "sso_generic_error"
 
-        # More specialized okta error messages
-        if okta_error == "access_denied" and okta_error_description and "the resource owner or authorization server denied the request" in okta_error_description.lower():
-            error_msg = "PIV/CAC card verification required"
-            error_code = "sso_card_error"
+        if okta_error == "access_denied":
+            # Okta denied this user by policy (no PIV/CAC, password reset blocked, ...). That is expected
+            # and the user is shown what to do, so it is logged without raising a Sentry issue. Other Okta
+            # errors (invalid_client, server_error, ...) point at our configuration and stay at ERROR.
+            log_level = logging.WARNING
+
+            # More specialized okta error messages
+            description = (okta_error_description or "").lower()
+            if "the resource owner or authorization server denied the request" in description:
+                error_msg = "PIV/CAC card verification required"
+                error_code = "sso_card_error"
+            elif "reset password is not allowed" in description:
+                error_msg = "Okta does not allow this user to reset their password"
+                error_code = "sso_password_reset_blocked"
     elif not okta_session_state:
         error_msg = "No OAuth state found in session"
         error_code = "sso_state_missing"
@@ -126,6 +138,7 @@ def okta_callback():
                 "request_args": {k: v for k, v in request.args.items() if k != "code"},
             },
             detail=error_msg,
+            level=log_level,
         )
 
     try:
