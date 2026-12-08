@@ -125,7 +125,7 @@ export default function CreateTicket() {
             Support
           </Button>
         </Box>
-        <Heading size="7">Create a New Support Ticket</Heading>
+        <Heading as="h1" size="7">Create a New Support Ticket</Heading>
         <span>You can upload supporting images/screenshots after creating your initial support ticket.</span>
 
         <form

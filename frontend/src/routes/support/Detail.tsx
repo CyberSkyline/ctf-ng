@@ -114,9 +114,9 @@ export default function Detail() {
               Support
             </Button>
           </Box>
-          <Heading size="7">Ticket Detail</Heading>
+          <Heading as="h1" size="7">Ticket Detail</Heading>
           <Flex gap="2">
-            <Heading size="3">Subject:</Heading>
+            <Text size="3" weight="bold">Subject:</Text>
             <Text>{subject}</Text>
           </Flex>
           <Box maxWidth="200px">

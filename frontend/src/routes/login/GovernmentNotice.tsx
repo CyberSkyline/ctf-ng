@@ -12,7 +12,7 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
   return (
     <Card size="4" className="max-w-2xl">
       <Flex direction="column" gap="4">
-        <Heading size="6" align="center">
+        <Heading as="h1" size="6" align="center">
           NOTICE
         </Heading>
         <Flex
@@ -46,7 +46,7 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
             DHS may conduct monitoring activities without further notice.
           </Text>
 
-          <Heading size="4">
+          <Heading as="h2" size="4">
             Cookie Policy
           </Heading>
           <Text size="2">
@@ -54,7 +54,7 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
             When you login, we add a cookie that gets sent back to this server with each request for the duration of your session.
           </Text>
 
-          <Heading size="4">
+          <Heading as="h2" size="4">
             Privacy Policy
           </Heading>
           <Text size="2">
@@ -62,7 +62,7 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
             This information is available to DHS CISA staff for the purpose of analyzing participation and communicating with participants.
           </Text>
 
-          <Heading size="4">
+          <Heading as="h2" size="4">
             Terms of Service
           </Heading>
           <Text size="2">
@@ -72,7 +72,7 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
               out of third party privacy policies if permitted by such privacy policy.`}
           </Text>
 
-          <Heading size="4">
+          <Heading as="h2" size="4">
             Privacy Act Statement
           </Heading>
           <Text size="2">
@@ -100,7 +100,7 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
               President's Cup.`}
           </Text>
 
-          <Heading size="4">
+          <Heading as="h2" size="4">
             Competition Rules
           </Heading>
           <Text size="2">

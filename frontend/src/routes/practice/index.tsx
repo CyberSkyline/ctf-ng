@@ -20,7 +20,7 @@ export default function Practice() {
       <PageTitle page="Practice" />
       <Card size="4" className="max-w-2xl">
         <Flex direction="column" gap="4">
-          <Heading size="6" align="center">Notice</Heading>
+          <Heading as="h1" size="6" align="center">Practice Area Notice</Heading>
           <Flex
             direction="column"
             gap="4"

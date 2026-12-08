@@ -82,7 +82,7 @@ export default function ErrorDisplay({
                 {status}
               </Badge>
             )}
-            <Heading size="6" align="center" wrap="balance">
+            <Heading as="h1" size="6" align="center" wrap="balance">
               {title}
             </Heading>
             <Text as="p" color="gray" align="center" wrap="pretty">
@@ -99,7 +99,7 @@ export default function ErrorDisplay({
           {hasDetails && (
             <Accordion.Root type="single" collapsible className="w-full">
               <Accordion.Item value="details">
-                <Accordion.Header>
+                <Accordion.Header level={2}>
                   <Accordion.Trigger color="gray">
                     <Text size="2">Technical details</Text>
                   </Accordion.Trigger>

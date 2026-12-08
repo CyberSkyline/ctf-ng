@@ -40,33 +40,35 @@ export default function Support() {
   return (
     <Container size="4">
       <PageTitle page="Support Tickets" />
-      {!isUndefined(error)
-        ? <ErrorCallout>{error?.message}</ErrorCallout>
-        : (
-          <Flex gap="3" direction="column">
-            <Heading size="7">Support Tickets</Heading>
-            <Box maxWidth="200px">
-              <Button
-                onClick={() => navigate('/support/createTicket')}
-              >
-                Create Ticket
-              </Button>
-            </Box>
-            <AgGridReact
-              theme={radixTheme}
-              rowData={data}
-              columnDefs={colDefs}
-              domLayout="autoHeight"
-              onRowClicked={(e) => navigate(`/support/${e.data?.id}`)}
-              onCellKeyDown={(e) => {
-                if ((e.event as KeyboardEvent | null)?.code === 'Space') {
-                  navigate(`/support/${e.data?.id}`);
-                }
-              }}
-              defaultColDef={{ flex : 1 }}
-            />
-          </Flex>
-        )}
+      <Flex gap="3" direction="column">
+        <Heading as="h1" size="7">Support Tickets</Heading>
+        {!isUndefined(error)
+          ? <ErrorCallout>{error?.message}</ErrorCallout>
+          : (
+            <>
+              <Box maxWidth="200px">
+                <Button
+                  onClick={() => navigate('/support/createTicket')}
+                >
+                  Create Ticket
+                </Button>
+              </Box>
+              <AgGridReact
+                theme={radixTheme}
+                rowData={data}
+                columnDefs={colDefs}
+                domLayout="autoHeight"
+                onRowClicked={(e) => navigate(`/support/${e.data?.id}`)}
+                onCellKeyDown={(e) => {
+                  if ((e.event as KeyboardEvent | null)?.code === 'Space') {
+                    navigate(`/support/${e.data?.id}`);
+                  }
+                }}
+                defaultColDef={{ flex : 1 }}
+              />
+            </>
+          )}
+      </Flex>
     </Container>
   );
 }

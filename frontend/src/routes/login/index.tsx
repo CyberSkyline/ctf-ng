@@ -35,7 +35,7 @@ export default function Login() {
       {hasAcceptedNotice ? (
         <Card size="3">
           <Flex direction="column" className="max-w-96" gap="3" align="center">
-            <Heading size="8">Log in</Heading>
+            <Heading as="h1" size="8">Log in</Heading>
             <Text color="gray">
               To continue, please log in with your organization&apos;s Single Sign-On (SSO) provider.
             </Text>
