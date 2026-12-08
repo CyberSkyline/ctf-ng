@@ -1,7 +1,8 @@
 import { COLOR_INFO } from '@/constants';
 import { submitChallengeFeedback, useMyChallengeFeedback } from '@/hooks/feedback';
-import { Button, Text, TextArea } from '@radix-ui/themes';
+import { Button, TextArea } from '@radix-ui/themes';
 import { ErrorCallout } from 'components/Callouts';
+import CharacterCounter from 'components/CharacterCounter';
 import FormField from 'components/FormField';
 import Modal from 'components/Modal';
 import { TbMessageCircle, TbMessageCircleCheck } from 'react-icons/tb';
@@ -42,11 +43,7 @@ export default function FeedbackModal({ eventId, challengeId }: {eventId: number
           <FormField
             label={`Briefly share your thoughts about this challenge. (e.g., difficulty,
              content, learning value, problem-solving, enjoyment, improvement areas.)`}
-            rightComponent={(
-              <Text size="2" color="gray" className="[label[data-invalid=true]+&]:!text-(--red-11)">
-                {CHAR_LIMIT - watch('thoughts', '').length}
-              </Text>
-            )}
+            hint={<CharacterCounter value={watch('thoughts')} limit={CHAR_LIMIT} />}
             error={errors.thoughts}
           >
             {(injected) => (
