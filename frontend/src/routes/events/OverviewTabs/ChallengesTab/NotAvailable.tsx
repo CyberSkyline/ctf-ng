@@ -20,7 +20,7 @@ export default function NotAvailable() {
       <Flex direction="column" gap="2" align="center">
         <TbCancel className="inline text-9xl my-8" />
         <Box>
-          <Heading size="5">
+          <Heading as="h2" size="5">
             Challenges are not available at this time.
           </Heading>
           {!isOngoing && !isConcluded && event?.start_time && (

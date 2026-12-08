@@ -37,7 +37,7 @@ export default function EventHeader({
       <Flex direction="column" flexGrow="1" align="start" gap="2">
         <EventBadge eventId={id} size="3" announce />
         <Box>
-          <Heading size="8">
+          <Heading as="h1" size="8">
             {name}
           </Heading>
           <RadixMarkdown>

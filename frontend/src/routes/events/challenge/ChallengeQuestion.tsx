@@ -81,7 +81,7 @@ export default function ChallengeQuestion({
   return (
     <Flex direction="column">
       <Flex direction="row" gap="2" align="center" justify="start">
-        <Heading size="5" color={color}>
+        <Heading as="h2" size="5" color={color}>
           {name}
         </Heading>
         <Text size="2" color={color || 'gray'}>

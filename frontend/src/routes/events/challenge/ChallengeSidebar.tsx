@@ -88,9 +88,9 @@ export default function ChallengeSidebar() {
             ) : (
               <Box>
                 <Flex direction="row" gap="1" align="center">
-                  {challenge?.icon && <Heading size="6"><ChallengeIcon icon={challenge?.icon} /></Heading>}
+                  {challenge?.icon && <Text size="6"><ChallengeIcon icon={challenge?.icon} /></Text>}
                   <Skeleton loading={!challenge}>
-                    <Heading size="6" className="mt-2">
+                    <Heading as="h1" size="6" className="mt-2">
                       {challenge?.name || 'Unknown Challenge'}
                     </Heading>
                   </Skeleton>

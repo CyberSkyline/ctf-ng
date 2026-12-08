@@ -69,10 +69,10 @@ function ChallengeCard({
         <Flex direction="column" gap="3" justify="between" className="h-full">
           <Box>
             <Flex direction="row" align="center" gap="1">
-              <Heading size="4" color={color}>
+              <Text size="4" color={color}>
                 <ChallengeIcon icon={challenge?.icon} />
-              </Heading>
-              <Heading size="4" color={color}>{challenge.name}</Heading>
+              </Text>
+              <Heading as="h2" size="4" color={color}>{challenge.name}</Heading>
               <Box flexGrow="1" />
               {complete && (
                 <Text size="2" color={color}>
