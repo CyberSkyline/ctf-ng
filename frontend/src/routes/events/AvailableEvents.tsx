@@ -83,7 +83,7 @@ export default function AvailableEvents() {
     <>
       <PageTitle page="Events" />
       <HeaderContainer>
-        <Heading size="9">Events</Heading>
+        <Heading as="h1" size="9">Events</Heading>
       </HeaderContainer>
 
       <Container size="4" my="8">
@@ -106,7 +106,7 @@ export default function AvailableEvents() {
           className="mb-7"
         />
 
-        <Heading size="6" className="!mb-3">Upcoming Events</Heading>
+        <Heading as="h2" size="6" className="!mb-3">Upcoming Events</Heading>
         {isLoading && <LoadingBox />}
 
         {!isLoading && upcomingEvents.length === 0 && (
@@ -123,7 +123,7 @@ export default function AvailableEvents() {
           />
         )}
 
-        <Heading size="6" className="!mb-3 !mt-7">Past Events</Heading>
+        <Heading as="h2" size="6" className="!mb-3 !mt-7">Past Events</Heading>
         {isLoading && <LoadingBox />}
 
         {!isLoading && groupedPastEvents.length === 0 && (
@@ -152,6 +152,7 @@ export default function AvailableEvents() {
                   <Fragment key={year}>
                     <EventSection
                       eventsInYear={eventsInYear}
+                      headingLevel={4}
                     />
                   </Fragment>
                 ))}
@@ -173,6 +174,7 @@ export default function AvailableEvents() {
                         <EventSection
                           year={year}
                           eventsInYear={eventsInYear}
+                          headingLevel={4}
                         />
                       </Fragment>
                     ))}
