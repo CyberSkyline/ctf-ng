@@ -14,7 +14,7 @@ export default function AdminFaqs() {
 
   return (
     <>
-      <Heading>Admin FAQs</Heading>
+      <Heading as="h2">Admin FAQs</Heading>
       <Accordion.Root
         type="multiple"
       >

@@ -3,7 +3,7 @@ import { useBreakpoint } from '@/util';
 import {
   Card,
   Flex,
-  Heading,
+  Text,
   Inset,
   Spinner,
 } from '@radix-ui/themes';
@@ -110,7 +110,7 @@ export default function Challenge() {
                 )
                 : (
                   <>
-                    <Heading>Connecting to workspace...</Heading>
+                    <Text size="6" weight="bold">Connecting to workspace...</Text>
                     <Spinner className="mt-4" />
                   </>
                 )}

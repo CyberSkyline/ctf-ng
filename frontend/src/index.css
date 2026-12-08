@@ -158,3 +158,39 @@ form label[data-invalid="true"] {
     animation: pulsate 1.5s ease-in-out infinite;
   }
 }
+
+/*
+ * Card with a stretched link (WCAG 2.4.4): only the title link is focusable,
+ * and its ::after covers the card so the whole card stays clickable. Radix
+ * styles hover and focus only on cards that are themselves links, so they
+ * are re-applied here, keyed off the inner link.
+ */
+.card-link-target::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.card-link-target:focus-visible {
+  outline: none;
+}
+
+.rt-Card.card-link:has(.card-link-target:focus-visible) {
+  outline: 2px solid var(--focus-8);
+  outline-offset: -1px;
+}
+
+.rt-Card.card-link:has(.card-link-target:focus-visible)::after {
+  outline: inherit;
+}
+
+@media (hover: hover) {
+  .rt-Card.rt-variant-surface.card-link:hover::after {
+    box-shadow: var(--base-card-surface-hover-box-shadow);
+  }
+}
+
+.rt-Card.rt-variant-surface.card-link:has(.card-link-target:active)::after {
+  box-shadow: var(--base-card-surface-active-box-shadow);
+}

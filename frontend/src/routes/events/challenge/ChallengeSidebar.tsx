@@ -20,6 +20,7 @@ import { useState } from 'react';
 import { TbArrowLeft } from 'react-icons/tb';
 import { Link, useParams } from 'react-router';
 import { mutate } from 'swr';
+import PageTitle from 'components/PageTitle';
 import ChallengeHeader from './ChallengeHeader';
 import ChallengeQuestion from './ChallengeQuestion';
 import ConnectModal from './ConnectModal';
@@ -49,7 +50,7 @@ export default function ChallengeSidebar() {
 
   return (
     <Flex direction="column" gap="3" className="shrink-0 grow-0 lg:basis-128 h-full">
-      <title>{`${challenge?.name || 'Challenge'}`}</title>
+      <PageTitle page={challenge?.name || 'Challenge'} />
       <Card className="shrink-0">
         <Inset side="all" className="shrink-0">
           <ChallengeHeader>
@@ -87,9 +88,9 @@ export default function ChallengeSidebar() {
             ) : (
               <Box>
                 <Flex direction="row" gap="1" align="center">
-                  {challenge?.icon && <Heading size="6"><ChallengeIcon icon={challenge?.icon} /></Heading>}
+                  {challenge?.icon && <Text size="6"><ChallengeIcon icon={challenge?.icon} /></Text>}
                   <Skeleton loading={!challenge}>
-                    <Heading size="6" className="mt-2">
+                    <Heading as="h1" size="6" className="mt-2">
                       {challenge?.name || 'Unknown Challenge'}
                     </Heading>
                   </Skeleton>
@@ -131,7 +132,7 @@ export default function ChallengeSidebar() {
         <Inset side="all" className="shrink !overflow-y-auto">
           <Flex direction="column" gap="3" className="p-3">
             {challenge ? (
-              <RadixMarkdown>
+              <RadixMarkdown headingOffset={1}>
                 {challenge.description}
               </RadixMarkdown>
             ) : (

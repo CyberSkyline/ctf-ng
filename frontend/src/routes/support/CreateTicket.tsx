@@ -24,6 +24,7 @@ import {
 } from 'react-hook-form';
 import { TbArrowLeft } from 'react-icons/tb';
 import { useNavigate } from 'react-router';
+import PageTitle from 'components/PageTitle';
 
 type CreateInputs = {
   subject: string,
@@ -84,7 +85,12 @@ export default function CreateTicket() {
   const eventOptions: {value: string, name: string}[] = map(events, ({ id, name }) => ({ value : id.toString(), name }));
 
   if (!isUndefined(eventsError)) {
-    return <ErrorCallout>{eventsError?.message}</ErrorCallout>;
+    return (
+      <>
+        <PageTitle page="Create Support Ticket" />
+        <ErrorCallout>{eventsError?.message}</ErrorCallout>
+      </>
+    );
   }
 
   const create = async (data: CreateInputs) => {
@@ -108,7 +114,7 @@ export default function CreateTicket() {
 
   return (
     <Container size="4">
-      <title>Create Support Ticket</title>
+      <PageTitle page="Create Support Ticket" />
       <Flex gap="3" direction="column">
         <Box maxWidth="200px">
           <Button
@@ -119,7 +125,7 @@ export default function CreateTicket() {
             Support
           </Button>
         </Box>
-        <Heading size="7">Create a New Support Ticket</Heading>
+        <Heading as="h1" size="7">Create a New Support Ticket</Heading>
         <span>You can upload supporting images/screenshots after creating your initial support ticket.</span>
 
         <form

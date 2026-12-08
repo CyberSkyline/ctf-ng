@@ -7,6 +7,7 @@ import {
   Text,
 } from '@radix-ui/themes';
 import HeaderContainer from 'components/HeaderContainer';
+import PageTitle from 'components/PageTitle';
 import EmailPreferences from './EmailPreferences';
 import NotificationPreferences from './NotificationPreferences';
 import SponsorInfo from './SponsorInfo';
@@ -18,11 +19,11 @@ export default function Profile() {
 
   return (
     <>
-      <title>Profile</title>
+      <PageTitle page="Profile" />
 
       <HeaderContainer>
         <Skeleton loading={!currentUser}>
-          <Heading size="8" className="w-fit" aria-label={`Profile for ${currentUser?.name}`}>{currentUser?.name || 'Loading'}</Heading>
+          <Heading as="h1" size="8" className="w-fit" aria-label={`Profile for ${currentUser?.name}`}>{currentUser?.name || 'Loading'}</Heading>
         </Skeleton>
         <Skeleton loading={!currentUser}>
           <Text color="gray">{currentUser?.email || 'loading@loading.com'}</Text>

@@ -4,6 +4,7 @@ import { Flex } from '@radix-ui/themes';
 import type { ColDef } from 'ag-grid-community';
 import AdminGrid from 'components/AdminGrid';
 import { ErrorCallout } from 'components/Callouts';
+import PageTitle from 'components/PageTitle';
 import EventCreationModal from './EventCreationModal';
 import EventSidebar from './SidebarTabs';
 
@@ -96,7 +97,7 @@ export default function AdminEvents() {
 
   return (
     <>
-      <title>Admin Events</title>
+      <PageTitle page="Admin Events" />
       <AdminGrid
         rowData={rowData}
         columnDefs={colDefs}

@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { COLOR_POSITIVE } from '@/constants';
 import { TbExternalLink } from 'react-icons/tb';
+import PageTitle from 'components/PageTitle';
 
 /**
  * API test page for development.
@@ -26,6 +27,7 @@ export default function AdminApiTest() {
 
   return (
     <Container size="4">
+      <PageTitle page="Admin API Test" />
       <Flex direction="column" gap="4">
         <Box>
           <Button color={COLOR_POSITIVE} asChild>

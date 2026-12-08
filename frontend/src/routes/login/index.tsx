@@ -10,6 +10,7 @@ import {
 } from '@radix-ui/themes';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import PageTitle from 'components/PageTitle';
 import ExpoLoginForm from './ExpoLoginForm';
 import GovernmentNotice from './GovernmentNotice';
 
@@ -30,11 +31,11 @@ export default function Login() {
       gap="3"
       p="3"
     >
-      <title>Login</title>
+      <PageTitle page="Login" />
       {hasAcceptedNotice ? (
         <Card size="3">
           <Flex direction="column" className="max-w-96" gap="3" align="center">
-            <Heading size="8">Log in</Heading>
+            <Heading as="h1" size="8">Log in</Heading>
             <Text color="gray">
               To continue, please log in with your organization&apos;s Single Sign-On (SSO) provider.
             </Text>
