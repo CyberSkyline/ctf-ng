@@ -1,20 +1,28 @@
+import { radixTheme } from '@/grid';
+import { useMyTickets } from '@/hooks/support';
+import type { Ticket } from '@/types';
 import {
   Box,
   Button,
   Container,
   Flex,
   Heading,
+  Link as RadixLink,
 } from '@radix-ui/themes';
+import type { ColDef, ICellRendererParams } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
-import type { ColDef } from 'ag-grid-community';
-import { useNavigate } from 'react-router';
-import { StatusBadgeCell } from 'components/StatusBadge';
-import { radixTheme } from '@/grid';
-import { useMyTickets } from '@/hooks/support';
-import type { Ticket } from '@/types';
-import { isUndefined } from 'lodash';
 import { ErrorCallout } from 'components/Callouts';
 import PageTitle from 'components/PageTitle';
+import { StatusBadgeCell } from 'components/StatusBadge';
+import { isUndefined } from 'lodash';
+import { Link, useNavigate } from 'react-router';
+
+// A real link: rows opened on click or Space but not Enter, and nothing said they could be opened (WCAG 2.1.1, 4.1.2).
+function SubjectCell({ data : ticket, value }: ICellRendererParams<Ticket, string>) {
+  return ticket && (
+    <RadixLink asChild><Link to={`/support/${ticket.id}`}>{value}</Link></RadixLink>
+  );
+}
 
 export default function Support() {
   const navigate = useNavigate();
@@ -22,7 +30,11 @@ export default function Support() {
   const { data, error } = useMyTickets();
 
   const colDefs: ColDef<Ticket>[] = [
-    { field : 'subject', headerName : 'Subject' },
+    {
+      field : 'subject',
+      headerName : 'Subject',
+      cellRenderer : SubjectCell,
+    },
     { field : 'event_name', headerName : 'Event Name' },
     { field : 'status', headerName : 'Status', cellRenderer : StatusBadgeCell },
     {
@@ -47,10 +59,8 @@ export default function Support() {
           : (
             <>
               <Box maxWidth="200px">
-                <Button
-                  onClick={() => navigate('/support/createTicket')}
-                >
-                  Create Ticket
+                <Button asChild>
+                  <Link to="/support/createTicket">Create Ticket</Link>
                 </Button>
               </Box>
               <AgGridReact
@@ -58,9 +68,17 @@ export default function Support() {
                 rowData={data}
                 columnDefs={colDefs}
                 domLayout="autoHeight"
-                onRowClicked={(e) => navigate(`/support/${e.data?.id}`)}
+                // Keep the whole row clickable for mouse users; a click on the Subject link is left to the link.
+                onRowClicked={(e) => {
+                  if ((e.event?.target as Element | null)?.closest('a')) return;
+                  navigate(`/support/${e.data?.id}`);
+                }}
+                // The grid keeps focus on the cell, not the link inside it, so open the ticket from any cell.
                 onCellKeyDown={(e) => {
-                  if ((e.event as KeyboardEvent | null)?.code === 'Space') {
+                  const event = e.event as KeyboardEvent | null;
+                  if (!event || (event.target as Element).closest('a')) return;
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
                     navigate(`/support/${e.data?.id}`);
                   }
                 }}
