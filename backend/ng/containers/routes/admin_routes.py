@@ -7,10 +7,11 @@ from ..controllers.admin_exec import admin_exec
 from ..controllers.pull_vnc import pull_vnc
 from ..controllers.recycle_containers import recycle_containers
 from ..controllers.vnc import forward_vnc
+from ..utils.images import get_image_listing, is_known_image, normalize_image, pull_image_on_hosts
 from ..models.ContainerInstance import ContainerInstance
 from ..models.IndvidualContainer import IndvidualContainer
 
-from ...core.exceptions import NotFoundError
+from ...core.exceptions import NotFoundError, ValidationError
 from ...core.middleware import (
     admin_endpoint,
     ag_grid_query,
@@ -290,6 +291,48 @@ class PullVnc(Resource):
     def post(self, current_user):
         pull_vnc(current_user.id)
         return success_response(True)
+
+@admin_container_namespace.route("/images")
+class Images(Resource):
+    @admin_container_namespace.doc(
+        description="List every challenge image and the workspace image, with its state on each docker host",
+        responses={
+            200: "Success",
+            403: "Forbidden - Admin access required",
+        },
+    )
+    @admin_endpoint()
+    def get(self, **kwargs):
+        return success_response(get_image_listing())
+
+
+@admin_container_namespace.route("/images/pull")
+class PullImage(Resource):
+    @admin_container_namespace.doc(
+        description="Pull an image onto every docker host. Progress is sent over the socket with the image as the id",
+        params={
+            "image": {"in": "body", "required": True, "type": "string", "example": "registry.example/web:1.2"},
+        },
+        responses={
+            200: "Success - Returns the hosts the pull was queued on",
+            400: "Bad request - Missing image",
+            403: "Forbidden - Admin access required",
+            404: "Not found - Image is not used by any challenge or the workspace",
+        },
+    )
+    @admin_endpoint(json_required=True)
+    def post(self, json_data, current_user, **kwargs):
+        image = json_data.get("image")
+        if not isinstance(image, str) or not image.strip():
+            raise ValidationError("image is required.")
+
+        # Only images the app actually uses can be pulled, not arbitrary ones
+        image = normalize_image(image)
+        if not is_known_image(image):
+            raise NotFoundError(f"{image} is not used by any challenge or the workspace.")
+
+        return success_response({"image": image, "hosts": pull_image_on_hosts(image, current_user.id)})
+
 
 @admin_container_namespace.route("/vnc/<int:user_id>/view")
 class AdminViewVnc(Resource):

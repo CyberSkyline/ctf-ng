@@ -29,23 +29,6 @@ MISSING = "missing"
 UNREACHABLE = "unreachable"
 
 
-def normalize_image(image):
-    """Return the reference docker reports for an image: repo:tag (tag defaults to latest) or repo@digest."""
-    image = image.strip()
-    for prefix in ("docker.io/library/", "docker.io/"):
-        if image.startswith(prefix):
-            image = image[len(prefix):]
-            break
-
-    if "@" in image:
-        return image
-
-    # A colon before the last slash is a registry port, not a tag
-    if ":" not in image.rsplit("/", 1)[-1]:
-        image = f"{image}:latest"
-    return image
-
-
 def print_table(images, hosts, host_images):
     image_width = max(len("Image"), *(len(image) for image in images))
     widths = [max(len(host), len(UNREACHABLE)) for host in hosts]
@@ -79,7 +62,7 @@ def print_missing(images, missing):
         return
     print("\nMissing:")
     for image, host in missing:
-        print(f"  {image} on {host} (used by: {', '.join(sorted(images[image]))})")
+        print(f"  {image} on {host} (used by: {', '.join(sorted(images[image]['challenges'].values()))})")
 
 
 warnings.filterwarnings("ignore")
@@ -89,21 +72,9 @@ with contextlib.redirect_stdout(io.StringIO()):
 
 with app.app_context():
     from CTFd.plugins.ng.containers.utils.get_client import get_client
+    from CTFd.plugins.ng.containers.utils.images import collect_images, get_docker_hosts, list_host_images
     from CTFd.plugins.ng.event.models.Event import Event
     from CTFd.utils import get_app_config
-
-    def get_docker_hosts():
-        # this should be the only place that needs to change when we bring back multihost
-        host = (get_app_config("DOCKER_HOST") or "").strip()
-        return [host] if host else []
-
-    def list_host_images(client):
-        """Return every repo:tag and repo@digest reference on a host."""
-        refs = set()
-        for image in client.api.images():
-            refs.update(image.get("RepoTags") or [])
-            refs.update(image.get("RepoDigests") or [])
-        return refs
 
     def get_host_images(clients):
         host_images = {}
@@ -178,12 +149,8 @@ with app.app_context():
     event = events[0]
     print(f"Event: {event.name} (id {event.id})")
 
-    # image -> names of the challenges that use it
-    images = {}
-    for challenge in event.challenges:
-        for blueprint in challenge.blueprints:
-            if blueprint.image and blueprint.image.strip():
-                images.setdefault(normalize_image(blueprint.image), set()).add(challenge.name)
+    # image -> {"events": {id: name}, "challenges": {id: name}}
+    images = collect_images(event.id)
 
     if not images:
         print("No container images are used by this event.")
