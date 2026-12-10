@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
 import { IconButton, TextField } from '@radix-ui/themes';
+import { useEffect, useRef, useState } from 'react';
 import { TbSearch, TbX } from 'react-icons/tb';
 
 type SearchFieldProps = {
   onSearch: (query: string) => void;
   placeholder?: string;
+  label?: string;
   debounceMs?: number;
   className?: string;
 };
@@ -12,10 +13,12 @@ type SearchFieldProps = {
 export default function SearchField({
   onSearch,
   placeholder = 'Search...',
+  label = 'Search',
   debounceMs = 300,
   className,
 }: SearchFieldProps) {
   const [ value, setValue ] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -27,13 +30,15 @@ export default function SearchField({
 
   return (
     <TextField.Root
+      ref={inputRef}
       className={className}
       value={value}
       onChange={(e) => setValue(e.target.value)}
       placeholder={placeholder}
+      aria-label={label}
     >
       <TextField.Slot>
-        <TbSearch />
+        <TbSearch aria-hidden />
       </TextField.Slot>
 
       {value && (
@@ -47,10 +52,12 @@ export default function SearchField({
             onClick={() => {
               setValue('');
               onSearch('');
+              // This button unmounts once the field is empty; keep focus in the field instead of dropping to <body>.
+              inputRef.current?.focus();
             }}
             aria-label="Clear search"
           >
-            <TbX />
+            <TbX aria-hidden />
           </IconButton>
         </TextField.Slot>
       )}

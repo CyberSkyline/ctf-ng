@@ -114,12 +114,13 @@ export default function EventChallenges({ eventId }: {eventId: number}) {
         <Flex direction="row" gap="1">
           <TextField.Root
             placeholder="Search challenges..."
+            aria-label="Search challenges"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="grow"
           >
             <TextField.Slot>
-              <TbSearch height="16" width="16" />
+              <TbSearch height="16" width="16" aria-hidden />
             </TextField.Slot>
           </TextField.Root>
           <Button

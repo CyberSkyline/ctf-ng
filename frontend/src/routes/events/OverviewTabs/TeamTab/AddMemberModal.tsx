@@ -15,7 +15,7 @@ export default function AddMemberModal({ eventId, inviteCode }: { eventId: Team[
           color={COLOR_POSITIVE}
           variant="soft"
         >
-          <TbShare />
+          <TbShare aria-hidden />
           Add Member
         </Button>
       )}
@@ -27,6 +27,7 @@ export default function AddMemberModal({ eventId, inviteCode }: { eventId: Team[
         value={inviteURL}
         type="text"
         readOnly
+        aria-label="Invite link"
       >
         <TextField.Slot pr="3" side="right">
           <CopyButton value={inviteURL} label="Copy" />
