@@ -6,14 +6,15 @@ import {
   Button,
   Card,
   Container,
+  DataList,
   Flex,
   Grid,
   Heading,
-  Section,
   Separator,
   Text,
 } from '@radix-ui/themes';
 import { ErrorCallout } from 'components/Callouts';
+import PageTitle from 'components/PageTitle';
 import RichTextEditor from 'components/RichTextEditor';
 import { StatusBadge } from 'components/StatusBadge';
 import SupportAttachmentUpload from 'components/SupportAttachmentUpload';
@@ -21,11 +22,9 @@ import TicketMessagesCard from 'components/TicketMessagesCard';
 import { isNil, isUndefined, map } from 'lodash';
 import { useState } from 'react';
 import { TbArrowLeft } from 'react-icons/tb';
-import { useNavigate, useParams } from 'react-router';
-import PageTitle from 'components/PageTitle';
+import { Link, useParams } from 'react-router';
 
 export default function Detail() {
-  const navigate = useNavigate();
   const { idTicket } = useParams();
   const { data, error : errorMessages, isLoading } = useMyTicketMessages(Number(idTicket));
   const { data : currentUser, error : errorUser, isLoading : isLoadingUser } = useCurrentUser();
@@ -103,15 +102,16 @@ export default function Detail() {
   return (
     <Container size="4">
       {pageTitle}
-      <Flex direction="row" gap="4">
-        <Flex gap="3" direction="column" className="w-5/7">
+      {/* Side by side only from 768px; below that the sidebar was squeezed to about 90px at 320px (WCAG 1.4.10).
+          Radix sm and Tailwind md are both 768px (Tailwind sm is 640px), so the widths switch with the direction. */}
+      <Flex direction={{ initial : 'column', sm : 'row' }} gap="4">
+        <Flex gap="3" direction="column" className="w-full md:w-5/7 min-w-0">
           <Box maxWidth="200px">
-            <Button
-              variant="ghost"
-              onClick={() => { navigate('/support'); }}
-            >
-              <TbArrowLeft />
-              Support
+            <Button variant="ghost" asChild>
+              <Link to="/support">
+                <TbArrowLeft aria-hidden />
+                Support
+              </Link>
             </Button>
           </Box>
           <Heading as="h1" size="7">Ticket Detail</Heading>
@@ -159,48 +159,39 @@ export default function Detail() {
           </Flex>
         </Flex>
 
-        <Card size="3" className="w-2/7 h-fit">
+        <Card size="3" className="w-full md:w-2/7 h-fit">
           <Flex direction="column" gap="4">
-            <Section size="1">
-              Event
-              <Separator size="4" />
-              <Text>
-                {isNil(eventName) ? 'N/A' : eventName}
-              </Text>
-            </Section>
-            <Section size="1">
-              Team
-              <Separator size="4" />
-              <Text>
-                {isNil(teamName) ? 'N/A' : teamName}
-              </Text>
-            </Section>
-            <Section size="1">
-              Challenge
-              <Separator size="4" />
-              <Text>
-                {isNil(challengeName) ? 'N/A' : challengeName}
-              </Text>
-            </Section>
-            <Section size="1">
-              Status
-              <Separator size="4" />
-              <StatusBadge status={status} />
-            </Section>
-            <Section size="1">
-              Attachments
+            <DataList.Root orientation="vertical">
+              <DataList.Item>
+                <DataList.Label>Event</DataList.Label>
+                <DataList.Value>{isNil(eventName) ? 'N/A' : eventName}</DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Team</DataList.Label>
+                <DataList.Value>{isNil(teamName) ? 'N/A' : teamName}</DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Challenge</DataList.Label>
+                <DataList.Value>{isNil(challengeName) ? 'N/A' : challengeName}</DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Status</DataList.Label>
+                <DataList.Value><StatusBadge status={status} /></DataList.Value>
+              </DataList.Item>
+            </DataList.Root>
+            <Flex direction="column" gap="2">
+              <Heading as="h2" size="2" weight="regular" color="gray">Attachments</Heading>
               <Separator size="4" />
               <SupportAttachmentUpload
                 fileUploadPath={`/support/me/tickets/${idTicket}/upload`}
                 ticketMutationUrl={`/support/me/tickets/${idTicket}`}
               />
-              <br />
               <Grid columns="2" gap="1">
                 {map(attachments, (attachment : TicketAttachment) => (
                   <img key={attachment.id} src={attachment.download_url} alt={attachment.filename} />
                 ))}
               </Grid>
-            </Section>
+            </Flex>
           </Flex>
         </Card>
       </Flex>

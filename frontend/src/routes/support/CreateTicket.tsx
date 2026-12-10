@@ -23,7 +23,7 @@ import {
   type FieldError,
 } from 'react-hook-form';
 import { TbArrowLeft } from 'react-icons/tb';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import PageTitle from 'components/PageTitle';
 
 type CreateInputs = {
@@ -117,12 +117,11 @@ export default function CreateTicket() {
       <PageTitle page="Create Support Ticket" />
       <Flex gap="3" direction="column">
         <Box maxWidth="200px">
-          <Button
-            variant="ghost"
-            onClick={() => { navigate('/support'); }}
-          >
-            <TbArrowLeft />
-            Support
+          <Button variant="ghost" asChild>
+            <Link to="/support">
+              <TbArrowLeft aria-hidden />
+              Support
+            </Link>
           </Button>
         </Box>
         <Heading as="h1" size="7">Create a New Support Ticket</Heading>
