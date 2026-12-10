@@ -8,7 +8,7 @@ import {
   Link as RadixLink,
   Text,
 } from '@radix-ui/themes';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import PageTitle from 'components/PageTitle';
 import ExpoLoginForm from './ExpoLoginForm';
@@ -17,6 +17,13 @@ import GovernmentNotice from './GovernmentNotice';
 export default function Login() {
   const [ hasAcceptedNotice, setHasAcceptedNotice ] = useState<boolean>(false);
   const [ searchParams ] = useSearchParams();
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // "I Acknowledge" unmounts with the notice, which dropped focus to the page; start the login card at its heading
+  // instead (WCAG 2.4.3). Only after accepting: the notice is what a fresh visit starts on.
+  useEffect(() => {
+    if (hasAcceptedNotice) headingRef.current?.focus();
+  }, [ hasAcceptedNotice ]);
 
   // SSO leaves the app, so hand the target to the backend, which sends the user there after the callback
   const redirect = searchParams.get('redirect');
@@ -24,7 +31,7 @@ export default function Login() {
 
   return (
     <Flex
-      className="min-h-[calc(100vh-var(--NavBarHeight)-var(--FooterBarHeight))] -m-3 inset-0 overflow-hidden bg-dots-1"
+      className="min-h-[calc(100vh-var(--NavBarHeight)-var(--FooterBarHeight))] -m-3 bg-dots-1"
       align="center"
       justify="center"
       direction="column"
@@ -35,7 +42,7 @@ export default function Login() {
       {hasAcceptedNotice ? (
         <Card size="3">
           <Flex direction="column" className="max-w-96" gap="3" align="center">
-            <Heading as="h1" size="8">Log in</Heading>
+            <Heading as="h1" size="8" ref={headingRef} tabIndex={-1} className="focus:outline-none">Log in</Heading>
             <Text color="gray">
               To continue, please log in with your organization&apos;s Single Sign-On (SSO) provider.
             </Text>

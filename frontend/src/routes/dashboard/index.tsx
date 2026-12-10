@@ -59,7 +59,8 @@ export default function Dashboard() {
             map(announcements, ({ id, title, message }) => (
               <Callout.Root variant="surface" color={COLOR_WARNING} key={id}>
                 <Callout.Icon>
-                  <AnnouncementIcon aria-label="Warning" />
+                  {/* Decorative: every announcement was read as "Warning", whatever it said (WCAG 1.1.1). */}
+                  <AnnouncementIcon aria-hidden />
                 </Callout.Icon>
                 <Flex direction="column" className="-mt-[2px]">
                   <Text weight="bold" size="3">{title}</Text>
