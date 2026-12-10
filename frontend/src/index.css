@@ -58,11 +58,13 @@
 }
 
 /* Styles for radix form elements */
-form label {
+form label,
+form .form-label {
   @apply text-sm text-(--gray-11);
 }
 
-form label[data-invalid="true"] {
+form label[data-invalid="true"],
+form .form-label[data-invalid="true"] {
   @apply text-(--red-11);
 }
 

@@ -8,6 +8,7 @@ export default function FormField({
   label,
   hint,
   error,
+  labelAs = 'label',
 }: {
   /**
    * Renders the control. `injected` is spread onto native-style controls. `labelId` is for controls a
@@ -23,6 +24,12 @@ export default function FormField({
   /** Shown below the control and linked to it as its description (aria-describedby), e.g. a character counter. */
   hint?: ReactNode,
   error?: FieldError,
+  /**
+   * 'span' for controls named only through `labelId` (radio groups, segmented controls, contenteditable editors):
+   * a <label for> can't name them, so it would point at an element it doesn't label and clicking it would do
+   * nothing.
+   */
+  labelAs?: 'label' | 'span',
 }) {
   const id = useId(); // Unique ID for accessibility linking
   const errorId = `${id}-error`;
@@ -40,7 +47,9 @@ export default function FormField({
   return (
     <Flex direction="column" gap="1">
       <Flex direction="row" justify="between" align="end" className="empty:hidden">
-        {label && <label htmlFor={id} id={labelId} data-invalid={error ? 'true' : 'false'}>{label}</label>}
+        {label && (labelAs === 'label'
+          ? <label htmlFor={id} id={labelId} data-invalid={error ? 'true' : 'false'}>{label}</label>
+          : <span id={labelId} className="form-label" data-invalid={error ? 'true' : 'false'}>{label}</span>)}
       </Flex>
       {children(injected, { labelId })}
       {hint && <div id={hintId}>{hint}</div>}

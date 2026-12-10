@@ -13,11 +13,18 @@ import { InfoCallout, ErrorCallout, WarningCallout } from 'components/Callouts';
 import HeaderContainer from 'components/HeaderContainer';
 import Accordion from 'components/Accordion';
 import EventSection from 'components/EventSection';
-import { Fragment, useMemo, useState } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { chain } from 'lodash';
 import { useAuth } from '@/hooks/users';
 import { Link } from 'react-router';
 import PageTitle from 'components/PageTitle';
+import { announce } from 'components/LiveAnnouncer';
 import SearchField from './SearchField';
 
 function LoadingBox() {
@@ -79,6 +86,21 @@ export default function AvailableEvents() {
     };
   }, [ filteredEvents ]);
 
+  // The results change silently as you type; say how many match, as the challenge search does (WCAG 4.1.3).
+  // Only for a search: not on first load, and not when it's cleared. Once per search, so a background refresh of
+  // the event list doesn't repeat the count unprompted.
+  const announcedSearch = useRef<string | null>(null);
+  useEffect(() => {
+    if (search === '') {
+      announcedSearch.current = null;
+      return;
+    }
+    if (!events || announcedSearch.current === search) return;
+    announcedSearch.current = search;
+    const count = filteredEvents.length;
+    announce(`${count} event${count === 1 ? '' : 's'} found`);
+  }, [ events, search, filteredEvents.length ]);
+
   return (
     <>
       <PageTitle page="Events" />
@@ -102,6 +124,7 @@ export default function AvailableEvents() {
 
         <SearchField
           placeholder="Search Events..."
+          label="Search events"
           onSearch={setSearch}
           className="mb-7"
         />
