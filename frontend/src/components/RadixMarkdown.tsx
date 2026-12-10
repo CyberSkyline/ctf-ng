@@ -13,6 +13,7 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
+import NewTabIndicator, { isExternalHref } from './NewTabIndicator';
 
 const DISALLOWED_TAGS = [ 'input', 'picture', 'source', 'kbd', 'script' ];
 
@@ -43,7 +44,14 @@ const COMPONENTS: Components = {
   code : ({ children }) => <Code color="gray">{children}</Code>,
   pre : ({ children }) => <pre className="[&>code]:block [&>code]:mb-2 [&>code]:!p-2">{children}</pre>,
   blockquote : ({ children }) => <Blockquote>{children}</Blockquote>,
-  a : ({ href, children }) => <Link href={href} target="_blank" rel="noopener noreferrer">{children}</Link>,
+  a : ({ href, children }) => (isExternalHref(href)
+    ? (
+      <Link href={href} target="_blank" rel="noopener noreferrer">
+        {children}
+        <NewTabIndicator />
+      </Link>
+    )
+    : <Link href={href}>{children}</Link>),
   ul : ({ children }) => <ul className="list-disc list-inside mb-2 ms-2">{children}</ul>,
   ol : ({ children }) => <ol className="list-decimal list-inside mb-2 ms-2">{children}</ol>,
   li : ({ children }) => <Text asChild color="gray" mb="1"><li>{children}</li></Text>,

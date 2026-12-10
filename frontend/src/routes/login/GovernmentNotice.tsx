@@ -8,6 +8,7 @@ import {
 } from '@radix-ui/themes';
 import { PC_YEAR } from '@/constants';
 import { useId } from 'react';
+import NewTabIndicator from 'components/NewTabIndicator';
 
 export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
   const headingId = useId();
@@ -114,7 +115,10 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
           <Text size="2">
             {`Users agree to abide by all rules set forth by the competition. These rules include,
               but are not limited to, the competition rules outlined on the `}
-            <RadixLink href={`https://presidentscup.cisa.gov/pc${PC_YEAR}/#rules`} target="_blank">{`President's Cup Website`}</RadixLink>
+            <RadixLink href={`https://presidentscup.cisa.gov/pc${PC_YEAR}/#rules`} target="_blank" rel="noopener noreferrer">
+              {`President's Cup Website`}
+              <NewTabIndicator />
+            </RadixLink>
             .
           </Text>
           <Text size="2">

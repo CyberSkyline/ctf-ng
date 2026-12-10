@@ -7,6 +7,7 @@ import {
 } from '@radix-ui/themes';
 import { Link } from 'react-router';
 import Accordion from 'components/Accordion';
+import NewTabIndicator from 'components/NewTabIndicator';
 import { PC_YEAR } from '@/constants';
 import PageTitle from 'components/PageTitle';
 import AdminFaqs from './AdminFaqs';
@@ -41,8 +42,9 @@ export default function FAQPage() {
               <Text as="p">
                 For instructions on how to create an account, please visit
                 {' '}
-                <RadixLink href={`https://presidentscup.cisa.gov/pc${PC_YEAR}/#registration`} target="_blank">
+                <RadixLink href={`https://presidentscup.cisa.gov/pc${PC_YEAR}/#registration`} target="_blank" rel="noopener noreferrer">
                   {`President's Cup Website`}
+                  <NewTabIndicator />
                 </RadixLink>
                 {' '}
                 for details.
@@ -60,7 +62,10 @@ export default function FAQPage() {
               <Text as="p">
                 If your personal information changes, you will need to go to
                 {' '}
-                <RadixLink href="https://access.cisa.gov/" target="_blank">CISA Access Portal</RadixLink>
+                <RadixLink href="https://access.cisa.gov/" target="_blank" rel="noopener noreferrer">
+                  CISA Access Portal
+                  <NewTabIndicator />
+                </RadixLink>
                 {' '}
                 to update it.
               </Text>

@@ -1,6 +1,7 @@
 import { Heading, Link as RadixLink, Text } from '@radix-ui/themes';
 import { Link } from 'react-router';
 import Accordion from 'components/Accordion';
+import NewTabIndicator from 'components/NewTabIndicator';
 import { useAuth } from '@/hooks/users';
 import { useGlobalPermission } from '@/hooks/permissions';
 
@@ -50,7 +51,10 @@ export default function AdminFaqs() {
             <Text as="p">
               Do not update user email addresses. Direct them to change it in the
               {' '}
-              <RadixLink href="https://access.cisa.gov/" target="_blank">CISA Access Portal</RadixLink>
+              <RadixLink href="https://access.cisa.gov/" target="_blank" rel="noopener noreferrer">
+                CISA Access Portal
+                <NewTabIndicator />
+              </RadixLink>
               . This prevents a desync between the Okta server and our login logic.
               If a user has an expo account, you can update it in the admin panel.
             </Text>

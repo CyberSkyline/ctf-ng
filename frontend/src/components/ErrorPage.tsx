@@ -21,6 +21,7 @@ import {
 } from 'react-icons/tb';
 import { Link } from 'react-router';
 import ErrorDisplay from './ErrorDisplay';
+import NewTabIndicator from './NewTabIndicator';
 
 function TocContact() {
   return (
@@ -148,6 +149,7 @@ const ERRORS: Record<string, ErrorContent> = {
         <RadixLink asChild>
           <Link to={SSO_CARD_REGISTRATION_PATH} target="_blank" rel="noopener noreferrer">
             this link
+            <NewTabIndicator />
           </Link>
         </RadixLink>
         {` to update your PIV/CAC information in CISA's Registration Portal. 
