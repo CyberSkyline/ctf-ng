@@ -23,7 +23,14 @@ export default function Profile() {
 
       <HeaderContainer>
         <Skeleton loading={!currentUser}>
-          <Heading as="h1" size="8" className="w-fit" aria-label={`Profile for ${currentUser?.name}`}>{currentUser?.name || 'Loading'}</Heading>
+          <Heading
+            as="h1"
+            size="8"
+            className="w-fit"
+            aria-label={currentUser ? `Profile for ${currentUser.name}` : undefined}
+          >
+            {currentUser?.name || 'Loading'}
+          </Heading>
         </Skeleton>
         <Skeleton loading={!currentUser}>
           <Text color="gray">{currentUser?.email || 'loading@loading.com'}</Text>

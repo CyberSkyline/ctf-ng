@@ -36,9 +36,13 @@ export default function Statistic({
         <Text color="gray" size="2">{label}</Text>
         {description && (
           <Tooltip content={description}>
-            <button type="button">
+            <button
+              type="button"
+              aria-label={`About ${label}`}
+              className="-m-1 inline-flex size-6 items-center justify-center rounded-full"
+            >
               <Text color="gray">
-                <TbInfoCircle aria-label="More info" />
+                <TbInfoCircle aria-hidden />
               </Text>
             </button>
           </Tooltip>
