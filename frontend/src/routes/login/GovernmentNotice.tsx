@@ -7,12 +7,15 @@ import {
   Text,
 } from '@radix-ui/themes';
 import { PC_YEAR } from '@/constants';
+import { useId } from 'react';
 
 export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
+  const headingId = useId();
+
   return (
     <Card size="4" className="max-w-2xl">
       <Flex direction="column" gap="4">
-        <Heading as="h1" size="6" align="center">
+        <Heading as="h1" size="6" align="center" id={headingId}>
           NOTICE
         </Heading>
         <Flex
@@ -23,6 +26,11 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
           overflowY="auto"
           px="4"
           className="max-h-[50vh]"
+          // A scroll area that can't take focus can't be scrolled by keyboard in browsers that don't make it
+          // focusable themselves, such as Safari (WCAG 2.1.1). Focusable, it needs a role and a name.
+          tabIndex={0}
+          role="region"
+          aria-labelledby={headingId}
         >
           <Text size="2">
             You are about to access a Department of Homeland Security computer system.
