@@ -12,8 +12,8 @@ import { ErrorCallout, InfoCallout } from 'components/Callouts';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { COLOR_POSITIVE } from '@/constants';
-import { TbExternalLink } from 'react-icons/tb';
 import PageTitle from 'components/PageTitle';
+import NewTabIndicator from 'components/NewTabIndicator';
 
 /**
  * API test page for development.
@@ -33,7 +33,7 @@ export default function AdminApiTest() {
           <Button color={COLOR_POSITIVE} asChild>
             <Link to="/ng/docs" target="_blank">
               API Documentation
-              <TbExternalLink />
+              <NewTabIndicator />
             </Link>
           </Button>
         </Box>

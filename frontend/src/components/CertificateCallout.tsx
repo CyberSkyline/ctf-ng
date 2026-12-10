@@ -10,6 +10,7 @@ import {
 } from '@radix-ui/themes';
 import { TbCertificate, TbDownload } from 'react-icons/tb';
 import { Link } from 'react-router';
+import NewTabIndicator from './NewTabIndicator';
 
 export default function CertificateCallout({
   eventId,
@@ -62,6 +63,7 @@ export default function CertificateCallout({
           <Link to={href} target="_blank" rel="noopener noreferrer">
             <TbDownload />
             Download
+            <NewTabIndicator icon={false} />
           </Link>
         </Button>
       </Flex>
