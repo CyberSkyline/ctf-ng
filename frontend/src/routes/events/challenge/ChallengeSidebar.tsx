@@ -106,18 +106,19 @@ export default function ChallengeSidebar() {
             {challenge && event && (
               <>
                 {provisioningError && <ErrorCallout className="mt-3" announce>{provisioningError.message}</ErrorCallout>}
-                <Flex direction="row" gap="2" mt="3" align="center" justify="between">
+                {/* Both rows wrap so the actions stay within the sidebar on narrow screens (WCAG 1.4.10). */}
+                <Flex direction="row" gap="2" mt="3" align="center" justify="between" wrap="wrap">
                   <ConnectModal
                     eventId={event.id}
                     challengeId={challenge.id}
                     isTeam={event.max_team_size > 1}
                     onError={setProvisioningError}
                   />
-                  <Box flexShrink="0">
+                  <Flex align="center" justify="end" wrap="wrap" className="min-w-0">
                     {hints && hints.length > 0 && <HintsModal eventId={event.id} challengeId={challenge.id} />}
                     {attempts && <HistoryModal isTeam={event.max_team_size > 1} attempts={attempts} />}
                     <FeedbackModal eventId={event.id} challengeId={challenge.id} />
-                  </Box>
+                  </Flex>
                 </Flex>
               </>
             )}

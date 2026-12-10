@@ -37,7 +37,7 @@ function getPercentageIcon(progress: number) {
 
   const iconName = `TbPercentage${percentage}`;
   const Icon = tb[iconName as keyof typeof tb] || TbPercentage0;
-  return <Icon />;
+  return <Icon aria-hidden />;
 }
 
 function ChallengeCard({
@@ -74,21 +74,33 @@ function ChallengeCard({
               </Text>
               <Heading as="h2" size="4" color={color}>{challenge.name}</Heading>
               <Box flexGrow="1" />
+              {/* Status is otherwise shown only by the icon and title colour (WCAG 1.1.1, 1.4.1). */}
               {complete && (
                 <Text size="2" color={color}>
-                  <TbCircleCheckFilled />
+                  <TbCircleCheckFilled aria-hidden />
+                  <span className="sr-only">Completed</span>
                 </Text>
               )}
               {inProgress && (
                 <Text size="2" color={color}>
                   {getPercentageIcon(progress.num_questions_solved / progress.num_questions_available)}
+                  <span className="sr-only">
+                    {`In progress, ${progress.num_questions_solved} of ${progress.num_questions_available} questions solved`}
+                  </span>
                 </Text>
               )}
               <Skeleton loading={!progress}>
                 <Text size="2" color={color}>
-                  {progress?.total_points_scored ?? '000'}
-                  /
-                  {progress?.total_points_available ?? '000'}
+                  <span aria-hidden>
+                    {progress?.total_points_scored ?? '000'}
+                    /
+                    {progress?.total_points_available ?? '000'}
+                  </span>
+                  {progress && (
+                    <span className="sr-only">
+                      {`${progress.total_points_scored} of ${progress.total_points_available} points`}
+                    </span>
+                  )}
                 </Text>
               </Skeleton>
             </Flex>

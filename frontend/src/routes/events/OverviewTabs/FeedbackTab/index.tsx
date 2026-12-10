@@ -12,6 +12,7 @@ import {
   TextArea,
 } from '@radix-ui/themes';
 import { ErrorCallout, InfoCallout, SuccessCallout } from 'components/Callouts';
+import CharacterCounter from 'components/CharacterCounter';
 import FormField from 'components/FormField';
 import { announce } from 'components/LiveAnnouncer';
 import { useEffect, useState } from 'react';
@@ -369,11 +370,7 @@ export default function FeedbackTab() {
           <FormField
             label={`Please share your thoughts on the challenges in this event. What aspects did you find most difficult, 
               most relevant to your role, or most engaging? Feel free to mention specific challenges or areas that stood out to you.`}
-            rightComponent={(
-              <Text size="2" color="gray" className="[label[data-invalid=true]+&]:!text-(--red-11)">
-                {CHAR_LIMIT - (watch('thoughts') || '').length}
-              </Text>
-            )}
+            hint={<CharacterCounter value={watch('thoughts')} limit={CHAR_LIMIT} />}
             error={errors.thoughts}
           >
             {(injected) => (
@@ -389,11 +386,7 @@ export default function FeedbackTab() {
           <FormField
             label={`How can we improve the next President's Cup? Please provide any feedback on event structure, challenge difficulty, 
               communication, or other aspects.`}
-            rightComponent={(
-              <Text size="2" color="gray" className="[label[data-invalid=true]+&]:!text-(--red-11)">
-                {CHAR_LIMIT - (watch('additional_feedback') || '').length}
-              </Text>
-            )}
+            hint={<CharacterCounter value={watch('additional_feedback')} limit={CHAR_LIMIT} />}
             error={errors.additional_feedback}
           >
             {(injected) => (
@@ -408,11 +401,7 @@ export default function FeedbackTab() {
 
           <FormField
             label={`What additional cybersecurity topics or skills would you like to see covered in future President's Cup challenges?`}
-            rightComponent={(
-              <Text size="2" color="gray" className="[label[data-invalid=true]+&]:!text-(--red-11)">
-                {CHAR_LIMIT - (watch('additional_topics') || '').length}
-              </Text>
-            )}
+            hint={<CharacterCounter value={watch('additional_topics')} limit={CHAR_LIMIT} />}
             error={errors.additional_topics}
           >
             {(injected) => (
