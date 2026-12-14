@@ -29,8 +29,10 @@ const STATUS_BADGES: Record<ContainerImageStatus, { label: string; color: Accent
   unknown : { label : 'Unknown', color : 'gray' },
 };
 
-function PullImageAction({ image }: { image: ContainerImage }) {
-  const { data : pull } = useImagePullStatus(image.image);
+function PullImageAction({ data : image }: ICellRendererParams<ContainerImage>) {
+  const { data : pull } = useImagePullStatus(image?.image ?? '');
+
+  if (!image) return null;
 
   return (
     <Flex direction="row" align="center" gap="2" className="h-full">
@@ -70,10 +72,6 @@ function ImageCell({ value, data }: ICellRendererParams<ContainerImage, string>)
 function StatusCell({ value }: ICellRendererParams<ContainerImage, ContainerImageStatus>) {
   const badge = value ? STATUS_BADGES[value] : STATUS_BADGES.unknown;
   return <Badge color={badge.color}>{badge.label}</Badge>;
-}
-
-function ActionsCell({ data }: ICellRendererParams<ContainerImage>) {
-  return data ? <PullImageAction image={data} /> : null;
 }
 
 function hostColumn(host: string, unreachable: boolean): ColDef<ContainerImage> {
@@ -151,7 +149,7 @@ export default function AdminImages() {
       headerName : 'Actions',
       sortable : false,
       width : 220,
-      cellRenderer : ActionsCell,
+      cellRenderer : PullImageAction,
     },
   ], [ data?.hosts, data?.unreachable ]);
 
