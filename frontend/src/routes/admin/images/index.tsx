@@ -76,6 +76,7 @@ function StatusCell({ value }: ICellRendererParams<ContainerImage, ContainerImag
 
 function hostColumn(host: string, unreachable: boolean): ColDef<ContainerImage> {
   return {
+    colId : host,
     headerName : host,
     // Plain text value so the column can be filtered by short image id, missing or unreachable
     valueGetter : ({ data }) => {
@@ -130,6 +131,7 @@ export default function AdminImages() {
     },
     ...(data?.hosts ?? []).map((host) => hostColumn(host, data?.unreachable.includes(host) ?? false)),
     {
+      colId : 'events',
       headerName : 'Events',
       valueGetter : ({ data : row }) => (row?.workspace ? 'All' : row?.events.map((event) => event.name).join(', ')),
       filter : true,
@@ -137,6 +139,7 @@ export default function AdminImages() {
       width : 250,
     },
     {
+      colId : 'challenges',
       headerName : 'Challenges',
       valueGetter : ({ data : row }) => row?.challenges.length ?? 0,
       tooltipValueGetter : ({ data : row }) => row?.challenges.map((challenge) => challenge.name).join(', '),
