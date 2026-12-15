@@ -71,8 +71,9 @@ with contextlib.redirect_stdout(io.StringIO()):
     app = create_app()
 
 with app.app_context():
+    from CTFd.plugins.ng.challenge.models.ContainerBlueprint import ContainerBlueprint
     from CTFd.plugins.ng.containers.utils.get_client import get_client
-    from CTFd.plugins.ng.containers.utils.images import collect_images, get_docker_hosts, list_host_images
+    from CTFd.plugins.ng.containers.utils.images import get_docker_hosts, list_host_images
     from CTFd.plugins.ng.event.models.Event import Event
     from CTFd.utils import get_app_config
 
@@ -150,7 +151,7 @@ with app.app_context():
     print(f"Event: {event.name} (id {event.id})")
 
     # image -> {"events": {id: name}, "challenges": {id: name}}
-    images = collect_images(event.id)
+    images = ContainerBlueprint.collect_images(event.id)
 
     if not images:
         print("No container images are used by this event.")

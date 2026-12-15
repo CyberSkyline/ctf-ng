@@ -8,12 +8,9 @@ get_docker_hosts() to change.
 import logging
 from datetime import UTC, datetime
 
-from CTFd.models import db
 from CTFd.utils import get_app_config
 
-from ...challenge.models.Challenge import Challenge
 from ...challenge.models.ContainerBlueprint import ContainerBlueprint
-from ...event.models.Event import Event
 from .get_client import get_client
 
 logger = logging.getLogger(__name__)
@@ -31,25 +28,11 @@ def get_docker_hosts() -> list[str]:
     return [host] if host else []
 
 
-def normalize_image(image: str) -> str:
-    """Return the reference docker reports for an image: repo:tag (tag defaults to latest) or repo@digest."""
-    image = image.strip()
-    for prefix in ("docker.io/library/", "docker.io/"):
-        if image.startswith(prefix):
-            image = image[len(prefix):]
-            break
-
-    if "@" in image:
-        return image
-
-    # A colon before the last slash is a registry port, not a tag
-    if ":" not in image.rsplit("/", 1)[-1]:
-        image = f"{image}:latest"
-    return image
-
-
 def list_host_images(client) -> dict[str, dict]:
-    """Return every repo:tag and repo@digest on a host, mapped to that image's id, created time and size."""
+    """
+    Return every repo:tag and repo@digest on a host, mapped to that image's id, created time and size.
+    Images tagged latest are also listed without the tag, since docker treats an untagged name as :latest.
+    """
     refs = {}
     for image in client.api.images():
         details = {
@@ -59,6 +42,7 @@ def list_host_images(client) -> dict[str, dict]:
         }
         for ref in (image.get("RepoTags") or []) + (image.get("RepoDigests") or []):
             refs[ref] = details
+            refs[ref.removesuffix(":latest")] = details
     return refs
 
 
@@ -74,32 +58,8 @@ def get_host_images(hosts: list[str]) -> dict[str, dict[str, dict] | None]:
     return host_images
 
 
-def collect_images(event_id: int | None = None) -> dict[str, dict]:
-    """
-    Collect the normalized images used by challenge blueprints, optionally limited to one event.
-    Returns image -> {"events": {id: name}, "challenges": {id: name}}.
-    """
-    query = (
-        db.session.query(ContainerBlueprint.image, Challenge.id, Challenge.name, Event.id, Event.name)
-        .join(Challenge, ContainerBlueprint.challenge_id == Challenge.id)
-        .join(Event, Challenge.event_id == Event.id)
-    )
-    if event_id is not None:
-        query = query.filter(Event.id == event_id)
-
-    images = {}
-    for image, challenge_id, challenge_name, event_id_, event_name in query.all():
-        if not image or not image.strip():
-            continue
-        entry = images.setdefault(normalize_image(image), {"events": {}, "challenges": {}})
-        entry["events"][event_id_] = event_name
-        entry["challenges"][challenge_id] = challenge_name
-    return images
-
-
 def get_workspace_image() -> str | None:
-    image = (get_app_config("NOVNC_CONTAINER") or "").strip()
-    return normalize_image(image) if image else None
+    return get_app_config("NOVNC_CONTAINER")
 
 
 def image_status(image: str, hosts: list[str], host_images: dict) -> str:
@@ -115,7 +75,7 @@ def image_status(image: str, hosts: list[str], host_images: dict) -> str:
 
 def get_image_listing() -> dict:
     """Every challenge image plus the workspace image, with its state on each docker host."""
-    images = collect_images()
+    images = ContainerBlueprint.collect_images()
     workspace_image = get_workspace_image()
 
     hosts = get_docker_hosts()
@@ -150,7 +110,7 @@ def get_image_listing() -> dict:
 
 
 def is_known_image(image: str) -> bool:
-    return image == get_workspace_image() or image in collect_images()
+    return image == get_workspace_image() or image in ContainerBlueprint.collect_images()
 
 
 def pull_image_on_hosts(image: str, user_id: int) -> list[str]:

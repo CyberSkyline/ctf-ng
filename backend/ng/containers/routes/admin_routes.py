@@ -7,7 +7,7 @@ from ..controllers.admin_exec import admin_exec
 from ..controllers.pull_vnc import pull_vnc
 from ..controllers.recycle_containers import recycle_containers
 from ..controllers.vnc import forward_vnc
-from ..utils.images import get_image_listing, is_known_image, normalize_image, pull_image_on_hosts
+from ..utils.images import get_image_listing, is_known_image, pull_image_on_hosts
 from ..models.ContainerInstance import ContainerInstance
 from ..models.IndvidualContainer import IndvidualContainer
 
@@ -323,11 +323,10 @@ class PullImage(Resource):
     @admin_endpoint(json_required=True)
     def post(self, json_data, current_user, **kwargs):
         image = json_data.get("image")
-        if not isinstance(image, str) or not image.strip():
+        if not isinstance(image, str) or not image:
             raise ValidationError("image is required.")
 
         # Only images the app actually uses can be pulled, not arbitrary ones
-        image = normalize_image(image)
         if not is_known_image(image):
             raise NotFoundError(f"{image} is not used by any challenge or the workspace.")
 

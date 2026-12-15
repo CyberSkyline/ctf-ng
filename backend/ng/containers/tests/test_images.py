@@ -13,12 +13,12 @@ from ..utils.images import (
     STATUS_MISSING,
     STATUS_SYNCED,
     STATUS_UNKNOWN,
-    collect_images,
     image_status,
-    normalize_image,
+    list_host_images,
 )
 from .test_container_instance_model import make_blueprint
 from ...challenge.models.Challenge import Challenge
+from ...challenge.models.ContainerBlueprint import ContainerBlueprint
 
 HOST = "10.0.0.1"
 WORKSPACE = "registry.example/workspace:latest"
@@ -61,18 +61,11 @@ def make_challenge(db_session, event, name):
     return challenge
 
 
-@pytest.mark.parametrize(("image", "expected"), [
-    ("nginx", "nginx:latest"),
-    ("nginx:1.25", "nginx:1.25"),
-    ("docker.io/library/nginx:1.25", "nginx:1.25"),
-    ("docker.io/someone/tool", "someone/tool:latest"),
-    ("registry.example:5000/team/web", "registry.example:5000/team/web:latest"),
-    ("registry.example:5000/team/web:v2", "registry.example:5000/team/web:v2"),
-    ("repo@sha256:abc", "repo@sha256:abc"),
-    ("  padded:1  ", "padded:1"),
-])
-def test_normalize_image(image, expected):
-    assert normalize_image(image) == expected
+def test_list_host_images_matches_latest_without_tag():
+    """An image tagged latest is found with or without the tag; other tags only match exactly."""
+    client = FakeClient([docker_image("sha256:aaa", "registry.example:5000/web:latest", "crypto:2")])
+
+    assert set(list_host_images(client)) == {"registry.example:5000/web:latest", "registry.example:5000/web", "crypto:2"}
 
 
 def test_collect_images_groups_challenges_by_image(db_session, challenge, event_factory):
@@ -80,15 +73,14 @@ def test_collect_images_groups_challenges_by_image(db_session, challenge, event_
     other_event = event_factory(name="Other Event")
     other_challenge = make_challenge(db_session, other_event, "Other Challenge")
     make_blueprint(challenge, db_session, image="web")
-    make_blueprint(other_challenge, db_session, image="web:latest")
+    make_blueprint(other_challenge, db_session, image="web")
     make_blueprint(other_challenge, db_session, image="crypto:2")
-    make_blueprint(other_challenge, db_session, image="  ")
 
-    images = collect_images()
+    images = ContainerBlueprint.collect_images()
 
-    assert set(images) == {"web:latest", "crypto:2"}
-    assert images["web:latest"]["challenges"] == {challenge.id: challenge.name, other_challenge.id: other_challenge.name}
-    assert set(images["web:latest"]["events"]) == {challenge.event_id, other_event.id}
+    assert set(images) == {"web", "crypto:2"}
+    assert images["web"]["challenges"] == {challenge.id: challenge.name, other_challenge.id: other_challenge.name}
+    assert set(images["web"]["events"]) == {challenge.event_id, other_event.id}
 
 
 def test_collect_images_filters_by_event(db_session, challenge, event_factory):
@@ -96,7 +88,7 @@ def test_collect_images_filters_by_event(db_session, challenge, event_factory):
     make_blueprint(challenge, db_session, image="web")
     make_blueprint(other_challenge, db_session, image="crypto")
 
-    assert set(collect_images(challenge.event_id)) == {"web:latest"}
+    assert set(ContainerBlueprint.collect_images(challenge.event_id)) == {"web"}
 
 
 @pytest.mark.parametrize(("host_images", "expected"), [
@@ -140,17 +132,17 @@ def test_list_images_requires_admin(logged_in_client):
 
 
 def test_pull_image_queues_on_every_host(admin_client, admin, db_session, challenge, fake_docker):
-    """The image is normalized before pulling and used as the socket progress id."""
+    """The image name is used as the socket progress id."""
     make_blueprint(challenge, db_session, image="web")
     fake_docker[HOST] = FakeClient()
 
     response = admin_client.post("/ng/admin/container/images/pull", json={"image": "web"})
 
     assert response.status_code == 200
-    assert response.get_json()["data"] == {"image": "web:latest", "hosts": [HOST]}
+    assert response.get_json()["data"] == {"image": "web", "hosts": [HOST]}
     assert len(fake_docker[HOST].pulled) == 1
     image, _, pull_id = fake_docker[HOST].pulled[0]
-    assert image == pull_id == "web:latest"
+    assert image == pull_id == "web"
 
 
 def test_pull_workspace_image(admin_client, fake_docker):
