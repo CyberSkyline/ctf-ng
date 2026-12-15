@@ -23,7 +23,7 @@ function WorkspaceConnecting() {
       align="center"
       justify="center"
     >
-      <Heading>Connecting to workspace...</Heading>
+      <Text size="6" weight="bold">Connecting to workspace...</Text>
       <Spinner className="mt-4" />
     </Flex>
   );
