@@ -20,7 +20,7 @@ def user_exec(user) -> Response:
         "Host-Ip": indv_ctr.hostip,
         "docker-id": indv_ctr.dockerid,
         "psk": get_app_config("EXEC_PSK"),
-        "exec-user": get_app_config("WORKSPACE_EXEC_USER") or "",
+        "exec-user": get_app_config("WORKSPACE_EXEC_USER") or "root",
         "exec-cmd": get_app_config("WORKSPACE_EXEC_SHELL") or "/bin/sh",
     }
 
