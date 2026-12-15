@@ -14,8 +14,7 @@ from ..constants import (
     IMAGE_STATUS_UNKNOWN,
 )
 from ..utils import images as images_module
-from ..utils.Client import Client
-from ..utils.images import image_status
+from ..utils.images import get_host_images, image_status
 from .test_container_instance_model import make_blueprint
 from ...challenge.models.Challenge import Challenge
 from ...challenge.models.ContainerBlueprint import ContainerBlueprint
@@ -25,8 +24,6 @@ WORKSPACE = "registry.example/workspace:latest"
 
 
 class FakeClient:
-    list_images = Client.list_images  # the real method, run against the faked api
-
     def __init__(self, images=None, error=None):
         self._images = images or []
         self._error = error
@@ -63,11 +60,11 @@ def make_challenge(db_session, event, name):
     return challenge
 
 
-def test_list_images_matches_latest_without_tag():
+def test_get_host_images_matches_latest_without_tag(fake_docker):
     """An image tagged latest is found with or without the tag; other tags only match exactly."""
-    client = FakeClient([docker_image("sha256:aaa", "registry.example:5000/web:latest", "crypto:2")])
+    fake_docker[HOST] = FakeClient([docker_image("sha256:aaa", "registry.example:5000/web:latest", "crypto:2")])
 
-    assert set(client.list_images()) == {"registry.example:5000/web:latest", "registry.example:5000/web", "crypto:2"}
+    assert set(get_host_images([HOST])[HOST]) == {"registry.example:5000/web:latest", "registry.example:5000/web", "crypto:2"}
 
 
 def test_collect_images_groups_challenges_by_image(db_session, challenge, event_factory):

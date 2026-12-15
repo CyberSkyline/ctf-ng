@@ -6,6 +6,7 @@ get_docker_hosts() to change.
 """
 
 import logging
+from datetime import UTC, datetime
 
 from CTFd.utils import get_app_config
 
@@ -29,14 +30,31 @@ def get_docker_hosts() -> list[str]:
 
 
 def get_host_images(hosts: list[str]) -> dict[str, dict[str, dict] | None]:
-    """List images on every host. Hosts that can't be reached map to None."""
+    """
+    Map each host to its images: every repo:tag and repo@digest -> that image's id, created time and size.
+    Images tagged latest are also listed without the tag, since docker treats an untagged name as :latest.
+    Hosts that can't be reached map to None.
+    """
     host_images = {}
     for host in hosts:
         try:
-            host_images[host] = get_client(host).list_images()
+            images = get_client(host).api.images()
         except Exception as err:
             logger.warning("Could not list images on %s: %s: %s", host, type(err).__name__, err)
             host_images[host] = None
+            continue
+
+        refs = {}
+        for image in images:
+            details = {
+                "id": image.get("Id"),
+                "created": datetime.fromtimestamp(image["Created"], UTC).isoformat() if image.get("Created") else None,
+                "size": image.get("Size"),
+            }
+            for ref in (image.get("RepoTags") or []) + (image.get("RepoDigests") or []):
+                refs[ref] = details
+                refs[ref.removesuffix(":latest")] = details
+        host_images[host] = refs
     return host_images
 
 

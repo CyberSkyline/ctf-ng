@@ -3,7 +3,6 @@
 import argparse
 import contextlib
 import io
-import logging
 import os
 import re
 import sys
@@ -66,26 +65,15 @@ def print_missing(images, missing):
 
 
 warnings.filterwarnings("ignore")
-logging.disable(logging.WARNING)
 with contextlib.redirect_stdout(io.StringIO()):
     app = create_app()
 
 with app.app_context():
     from CTFd.plugins.ng.challenge.models.ContainerBlueprint import ContainerBlueprint
     from CTFd.plugins.ng.containers.utils.get_client import get_client
-    from CTFd.plugins.ng.containers.utils.images import get_docker_hosts
+    from CTFd.plugins.ng.containers.utils.images import get_docker_hosts, get_host_images
     from CTFd.plugins.ng.event.models.Event import Event
     from CTFd.utils import get_app_config
-
-    def get_host_images(clients):
-        host_images = {}
-        for host, client in clients.items():
-            try:
-                host_images[host] = client.list_images()
-            except Exception as err:
-                print(f"Warning: could not list images on {host}: {type(err).__name__}: {err}")
-                host_images[host] = None
-        return host_images
 
     registry_auth = {}
 
@@ -165,7 +153,7 @@ with app.app_context():
     print(f"Hosts: {', '.join(hosts)}\n")
 
     clients = {host: get_client(host) for host in hosts}
-    host_images = get_host_images(clients)
+    host_images = get_host_images(hosts)
     unreachable = [host for host in hosts if host_images[host] is None]
 
     print_table(images, hosts, host_images)
@@ -203,7 +191,7 @@ with app.app_context():
 
     # Re-check the hosts so the final table reflects what actually landed
     print()
-    host_images = get_host_images(clients)
+    host_images = get_host_images(hosts)
     print_table(images, hosts, host_images)
     missing = get_missing(images, hosts, host_images)
     print_missing(images, missing)

@@ -1,7 +1,6 @@
 import base64
 import logging
 import re
-from datetime import UTC, datetime
 
 import boto3
 import docker
@@ -27,22 +26,6 @@ class Client(docker.DockerClient):
             if match.name == network_name:
                 return match
 
-    def list_images(self) -> dict[str, dict]:
-        """
-        Return every repo:tag and repo@digest on this host, mapped to that image's id, created time and size.
-        Images tagged latest are also listed without the tag, since docker treats an untagged name as :latest.
-        """
-        refs = {}
-        for image in self.api.images():
-            details = {
-                "id": image.get("Id"),
-                "created": datetime.fromtimestamp(image["Created"], UTC).isoformat() if image.get("Created") else None,
-                "size": image.get("Size"),
-            }
-            for ref in (image.get("RepoTags") or []) + (image.get("RepoDigests") or []):
-                refs[ref] = details
-                refs[ref.removesuffix(":latest")] = details
-        return refs
 
     def get_ecr_credentials(self):
         """Get AWS ECR login credentials using boto3"""
