@@ -1,4 +1,5 @@
 import { radixTheme } from '@/grid';
+import { useServerTime } from '@/hooks/serverTime';
 import { useEventFeedback } from '@/hooks/feedback';
 import type { Event, Feedback } from '@/types';
 import {
@@ -114,6 +115,7 @@ const colDefs = [
 export default function EventFeedbackTab({ event }: {event: Event}) {
   const gridRef = useRef<AgGridReact>(null);
   const { data : feedback, isLoading } = useEventFeedback(event.id);
+  const currentTime = useServerTime();
 
   const exportCsv = () => {
     if (!gridRef.current) return;
@@ -133,7 +135,7 @@ export default function EventFeedbackTab({ event }: {event: Event}) {
       .map((column) => column.getColId());
 
     gridRef.current.api.exportDataAsCsv({
-      fileName : `${new Date().toISOString().slice(0, 10)} - ${event.name} Feedback.csv`,
+      fileName : `${currentTime.toISOString().slice(0, 10)} - ${event.name} Feedback.csv`,
       columnKeys,
     });
   };

@@ -6,6 +6,7 @@ import {
 } from '@radix-ui/themes';
 import { useEffect, useId, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
+import { useServerClock } from '@/hooks/serverTime';
 
 export default function Timer(
   {
@@ -21,6 +22,7 @@ export default function Timer(
   const [ timerString, setTimerString ] = useState('');
   const [ hidden, setHidden ] = useState(false);
   const descriptionId = useId();
+  const currentTime = useServerClock();
 
   useEffect(() => {
     let interval: number | undefined;
@@ -31,7 +33,7 @@ export default function Timer(
         return;
       }
 
-      const now = new Date();
+      const now = currentTime;
       const diff = target.getTime() - now.getTime();
 
       if (diff <= 0) {
