@@ -7,15 +7,15 @@ from types import SimpleNamespace
 
 import pytest
 
+from ..constants import (
+    IMAGE_STATUS_MISMATCH,
+    IMAGE_STATUS_MISSING,
+    IMAGE_STATUS_SYNCED,
+    IMAGE_STATUS_UNKNOWN,
+)
 from ..utils import images as images_module
 from ..utils.Client import Client
-from ..utils.images import (
-    STATUS_MISMATCH,
-    STATUS_MISSING,
-    STATUS_SYNCED,
-    STATUS_UNKNOWN,
-    image_status,
-)
+from ..utils.images import image_status
 from .test_container_instance_model import make_blueprint
 from ...challenge.models.Challenge import Challenge
 from ...challenge.models.ContainerBlueprint import ContainerBlueprint
@@ -94,11 +94,11 @@ def test_collect_images_filters_by_event(db_session, challenge, event_factory):
 
 
 @pytest.mark.parametrize(("host_images", "expected"), [
-    ({"a": {"img": {"id": "1"}}, "b": {"img": {"id": "1"}}}, STATUS_SYNCED),
-    ({"a": {"img": {"id": "1"}}, "b": {}}, STATUS_MISSING),
-    ({"a": {"img": {"id": "1"}}, "b": {"img": {"id": "2"}}}, STATUS_MISMATCH),
-    ({"a": {"img": {"id": "1"}}, "b": None}, STATUS_SYNCED),
-    ({"a": None, "b": None}, STATUS_UNKNOWN),
+    ({"a": {"img": {"id": "1"}}, "b": {"img": {"id": "1"}}}, IMAGE_STATUS_SYNCED),
+    ({"a": {"img": {"id": "1"}}, "b": {}}, IMAGE_STATUS_MISSING),
+    ({"a": {"img": {"id": "1"}}, "b": {"img": {"id": "2"}}}, IMAGE_STATUS_MISMATCH),
+    ({"a": {"img": {"id": "1"}}, "b": None}, IMAGE_STATUS_SYNCED),
+    ({"a": None, "b": None}, IMAGE_STATUS_UNKNOWN),
 ])
 def test_image_status(host_images, expected):
     assert image_status("img", list(host_images), host_images) == expected
@@ -121,11 +121,11 @@ def test_list_images(admin_client, db_session, challenge, fake_docker):
     rows = {row["image"]: row for row in data["images"]}
     assert [row["image"] for row in data["images"]] == [WORKSPACE, "crypto:1", "web:1"]
     assert rows[WORKSPACE]["workspace"] is True
-    assert rows["web:1"]["status"] == STATUS_SYNCED
+    assert rows["web:1"]["status"] == IMAGE_STATUS_SYNCED
     assert rows["web:1"]["hosts"][HOST]["id"] == "sha256:aaa"
     assert rows["web:1"]["hosts"]["10.0.0.2"] is None
     assert rows["web:1"]["challenges"] == [{"id": challenge.id, "name": challenge.name}]
-    assert rows["crypto:1"]["status"] == STATUS_MISSING
+    assert rows["crypto:1"]["status"] == IMAGE_STATUS_MISSING
     assert rows["crypto:1"]["hosts"][HOST] is None
 
 

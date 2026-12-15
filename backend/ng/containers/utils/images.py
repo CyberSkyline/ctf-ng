@@ -10,14 +10,15 @@ import logging
 from CTFd.utils import get_app_config
 
 from ...challenge.models.ContainerBlueprint import ContainerBlueprint
+from ..constants import (
+    IMAGE_STATUS_MISMATCH,
+    IMAGE_STATUS_MISSING,
+    IMAGE_STATUS_SYNCED,
+    IMAGE_STATUS_UNKNOWN,
+)
 from .get_client import get_client
 
 logger = logging.getLogger(__name__)
-
-STATUS_SYNCED = "synced"
-STATUS_MISSING = "missing"
-STATUS_MISMATCH = "mismatch"
-STATUS_UNKNOWN = "unknown"
 
 
 def get_docker_hosts() -> list[str]:
@@ -46,12 +47,12 @@ def get_workspace_image() -> str | None:
 def image_status(image: str, hosts: list[str], host_images: dict) -> str:
     reachable = [host for host in hosts if host_images[host] is not None]
     if not reachable:
-        return STATUS_UNKNOWN
+        return IMAGE_STATUS_UNKNOWN
     if any(image not in host_images[host] for host in reachable):
-        return STATUS_MISSING
+        return IMAGE_STATUS_MISSING
     if len({host_images[host][image]["id"] for host in reachable}) > 1:
-        return STATUS_MISMATCH
-    return STATUS_SYNCED
+        return IMAGE_STATUS_MISMATCH
+    return IMAGE_STATUS_SYNCED
 
 
 def get_image_listing() -> dict:
