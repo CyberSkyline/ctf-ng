@@ -8,13 +8,13 @@ from types import SimpleNamespace
 import pytest
 
 from ..utils import images as images_module
+from ..utils.Client import Client
 from ..utils.images import (
     STATUS_MISMATCH,
     STATUS_MISSING,
     STATUS_SYNCED,
     STATUS_UNKNOWN,
     image_status,
-    list_host_images,
 )
 from .test_container_instance_model import make_blueprint
 from ...challenge.models.Challenge import Challenge
@@ -25,6 +25,8 @@ WORKSPACE = "registry.example/workspace:latest"
 
 
 class FakeClient:
+    list_images = Client.list_images  # the real method, run against the faked api
+
     def __init__(self, images=None, error=None):
         self._images = images or []
         self._error = error
@@ -61,11 +63,11 @@ def make_challenge(db_session, event, name):
     return challenge
 
 
-def test_list_host_images_matches_latest_without_tag():
+def test_list_images_matches_latest_without_tag():
     """An image tagged latest is found with or without the tag; other tags only match exactly."""
     client = FakeClient([docker_image("sha256:aaa", "registry.example:5000/web:latest", "crypto:2")])
 
-    assert set(list_host_images(client)) == {"registry.example:5000/web:latest", "registry.example:5000/web", "crypto:2"}
+    assert set(client.list_images()) == {"registry.example:5000/web:latest", "registry.example:5000/web", "crypto:2"}
 
 
 def test_collect_images_groups_challenges_by_image(db_session, challenge, event_factory):

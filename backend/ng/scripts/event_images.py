@@ -73,7 +73,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 with app.app_context():
     from CTFd.plugins.ng.challenge.models.ContainerBlueprint import ContainerBlueprint
     from CTFd.plugins.ng.containers.utils.get_client import get_client
-    from CTFd.plugins.ng.containers.utils.images import get_docker_hosts, list_host_images
+    from CTFd.plugins.ng.containers.utils.images import get_docker_hosts
     from CTFd.plugins.ng.event.models.Event import Event
     from CTFd.utils import get_app_config
 
@@ -81,7 +81,7 @@ with app.app_context():
         host_images = {}
         for host, client in clients.items():
             try:
-                host_images[host] = list_host_images(client)
+                host_images[host] = client.list_images()
             except Exception as err:
                 print(f"Warning: could not list images on {host}: {type(err).__name__}: {err}")
                 host_images[host] = None
