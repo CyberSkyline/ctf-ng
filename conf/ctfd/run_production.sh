@@ -32,7 +32,8 @@ fi
 # Initialize database
 flask db upgrade
 
-celery -A CTFd.plugins.ng.containers.tasks worker --loglevel=INFO &
+# gevent pool: CTFd/__init__.py monkey-patches gevent on import, which deadlocks the default prefork pool
+celery -A CTFd.plugins.ng.containers.tasks worker -P gevent -c 10 --loglevel=INFO &
 
 # Start CTFd (without exec so the shell stays as PID 1 and manages both processes)
 echo "Starting CTFd"
