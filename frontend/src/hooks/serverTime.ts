@@ -1,16 +1,21 @@
 import useSWR from "swr";
 import { useEffect, useState } from "react";
 
+type ServerTimeResponse = {
+  server_time: string
+}
+
 /*
   This is a general purpose hook to get the current server time.
   Use this is precise seconds are not important, but still sync with the server date time.
 */
 export function useServerTime() {
-  const { data, error } = useSWR<string, Error>("/server_time", {
+  const { data, error } = useSWR<ServerTimeResponse, Error>("/server_time", {
     revalidateOnFocus: true,
     revalidateOnReconnect: true,
   });
 
+  // fallback on new Date if server fails
   const serverTime = error || !data
     ? new Date()
     : new Date(data.server_time)
@@ -23,8 +28,9 @@ export function useServerTime() {
   This is a highly specific time hook.
   Use this for timers or countdowns where precise seconds are important.
 */
+
 export function useServerClock() {
-  const { data, error, isLoading } = useSWR<string, Error>(
+  const { data } = useSWR<ServerTimeResponse, Error>(
     '/server_time',
     {
       refreshInterval: 60000,
@@ -33,17 +39,19 @@ export function useServerClock() {
     },
   )
 
-  const [serverTime, setServerTime] = useState<Date | null>(null)
+  const [serverTime, setServerTime] = useState<Date>(new Date())
 
   useEffect(() => {
-    if (!data) return
+    if (!data?.server_time) return
 
     const receivedAt = performance.now()
+    const serverTimestamp = new Date(data.server_time).getTime()
+
+    if (Number.isNaN(serverTimestamp)) return
 
     const updateTime = () => {
       const elapsed = performance.now() - receivedAt
-
-      setServerTime(new Date(data.server_time + elapsed))
+      setServerTime(new Date(serverTimestamp + elapsed))
     }
 
     updateTime()
@@ -53,9 +61,5 @@ export function useServerClock() {
     return () => clearInterval(interval)
   }, [data])
 
-  return {
-    serverTime,
-    error,
-    isLoading,
-  }
+  return serverTime
 }

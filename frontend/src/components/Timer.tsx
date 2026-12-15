@@ -62,7 +62,7 @@ export default function Timer(
     // we update more than once a second for better accuracy and to avoid skipped seconds
     interval = setInterval(updateTimer, 250);
     return () => clearInterval(interval);
-  }, [ target, hidden, onEnd ]);
+  }, [ target, hidden, onEnd, currentTime ]);
 
   // The visible digits are one box per character, which screen readers would spell out, so the button gets a
   // stable name and pressed state, and the current time is its description (WCAG 1.3.1, 4.1.2). The description
