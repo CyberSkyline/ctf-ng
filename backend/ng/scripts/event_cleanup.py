@@ -87,14 +87,7 @@ with app.app_context():
         sys.exit(1)
 
     team_ids = {team.id for team in event.teams}
-    challenge_ids = {challenge.id for challenge in event.challenges}
     rows = ContainerInstance.query.filter(ContainerInstance.team_id.in_(team_ids)).all()
-
-    def belongs_to_event(match):
-        if not match:
-            return False
-        team_id, challenge_id = int(match[1]), int(match[2])
-        return team_id in team_ids and challenge_id in challenge_ids
 
     for row in rows:
         if row.hostip not in hosts:
@@ -108,7 +101,8 @@ with app.app_context():
     for host, client in clients.items():
         for container in client.containers(all=True, size=True):
             name = container["Names"][0].lstrip("/")
-            if belongs_to_event(CONTAINER_NAME.match(name)):
+            match = CONTAINER_NAME.match(name)
+            if match and int(match[1]) in team_ids:
                 containers.append({
                     "host": host,
                     "id": container["Id"],
@@ -119,7 +113,8 @@ with app.app_context():
 
         # Swarm networks show up on every host they're used on
         for network in client.networks():
-            if belongs_to_event(NETWORK_NAME.match(network["Name"])):
+            match = NETWORK_NAME.match(network["Name"])
+            if match and int(match[1]) in team_ids:
                 networks.append((host, network["Name"]))
 
     row_docker_ids = {row.dockerid for row in rows}
