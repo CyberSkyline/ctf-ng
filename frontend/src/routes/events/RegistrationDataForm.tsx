@@ -1,3 +1,5 @@
+import { PC_YEAR } from '@/constants';
+import { useTeamNameFromCode } from '@/hooks/events';
 import {
   Box,
   Checkbox,
@@ -8,13 +10,12 @@ import {
 } from '@radix-ui/themes';
 import { ErrorCallout, InfoCallout, WarningCallout } from 'components/Callouts';
 import FormField from 'components/FormField';
+import { announce } from 'components/LiveAnnouncer';
 import RadixMarkdown from 'components/RadixMarkdown';
+import { useEffect, useState } from 'react';
 import { Controller, type UseFormReturn, useWatch } from 'react-hook-form';
 import { TbArrowRight, TbPlus } from 'react-icons/tb';
-import { useTeamNameFromCode } from '@/hooks/events';
-import { useState, useEffect } from 'react';
 import { useParams } from 'react-router';
-import { PC_YEAR } from '@/constants';
 
 export default function RegistrationDataForm({
   rhf,
@@ -61,6 +62,13 @@ export default function RegistrationDataForm({
     return () => clearTimeout(timeout);
   }, [ inviteCodeWatched ]);
 
+  // The team name appears below the field as the code is looked up, but silently (WCAG 4.1.3). Lookup failures
+  // are already announced by their ErrorCallout.
+  const teamName = data?.name;
+  useEffect(() => {
+    if (teamName) announce(`Team: ${teamName}`);
+  }, [ teamName ]);
+
   function getDescription() {
     return isTeamGame ? 'Please do not use your real name or user name for your team name.'
       : 'Please do not use your real name for your leaderboard name.';
@@ -73,27 +81,32 @@ export default function RegistrationDataForm({
           control={control}
           name="selectedOption"
           render={({ field }) => (
-            <SegmentedControl.Root
-              value={field.value}
-              onValueChange={(val) => field.onChange(val as 'create-team' | 'join-team')}
-              className="!h-16"
-            >
-              <SegmentedControl.Item value="create-team">
-                <TbPlus className="text-2xl mx-auto" />
-                Create New Team
-              </SegmentedControl.Item>
-              <SegmentedControl.Item value="join-team">
-                <TbArrowRight className="text-2xl mx-auto" />
-                Join Existing Team
-              </SegmentedControl.Item>
-            </SegmentedControl.Root>
+            <FormField label="Team registration" labelAs="span">
+              {(_injected, { labelId }) => (
+                <SegmentedControl.Root
+                  value={field.value}
+                  onValueChange={(val) => field.onChange(val as 'create-team' | 'join-team')}
+                  className="!h-16"
+                  aria-labelledby={labelId}
+                >
+                  <SegmentedControl.Item value="create-team">
+                    <TbPlus className="text-2xl mx-auto" aria-hidden />
+                    Create New Team
+                  </SegmentedControl.Item>
+                  <SegmentedControl.Item value="join-team">
+                    <TbArrowRight className="text-2xl mx-auto" aria-hidden />
+                    Join Existing Team
+                  </SegmentedControl.Item>
+                </SegmentedControl.Root>
+              )}
+            </FormField>
           )}
         />
       )}
 
       {selectedOption === 'create-team' && (
         <>
-          <WarningCallout>{getDescription()}</WarningCallout>
+          <WarningCallout announce>{getDescription()}</WarningCallout>
           <FormField label={isTeamGame ? 'Team Name' : 'Leaderboard Name'} error={errors?.leaderboardName}>
             {(injected) => (
               <TextField.Root
@@ -116,12 +129,12 @@ export default function RegistrationDataForm({
       {(selectedOption === 'join-team') && (
         <>
           {!joinWithCode && (
-            <InfoCallout>
+            <InfoCallout announce>
               Open an invite link provided by your team captain or enter the invite code below to join the team.
             </InfoCallout>
           )}
           {error
-            && <ErrorCallout>{error.message}</ErrorCallout>}
+            && <ErrorCallout announce>{error.message}</ErrorCallout>}
           <FormField label="Invite Code" error={errors?.joinCode}>
             {(injected) => (
               <TextField.Root

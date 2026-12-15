@@ -20,7 +20,7 @@ export default function PastEvents() {
   if (error) {
     return (
       <>
-        <Heading size="6">Your Past Events</Heading>
+        <Heading as="h2" size="6">Your Past Events</Heading>
         <ErrorCallout>{error.message}</ErrorCallout>
       </>
     );
@@ -33,7 +33,7 @@ export default function PastEvents() {
 
   return (
     <>
-      <Heading size="6">Your Past Events</Heading>
+      <Heading as="h2" size="6">Your Past Events</Heading>
 
       <Accordion.Root type="multiple" defaultValue={groupedEvents.length ? [ groupedEvents[0][0] ] : []}>
         {groupedEvents.map(([ year, eventsInYear ]) => (
@@ -55,6 +55,7 @@ export default function PastEvents() {
                   <EventCard
                     key={event.id}
                     event={event}
+                    headingLevel={4}
                   />
                 ))}
               </Grid>

@@ -16,6 +16,7 @@ import { isEmpty, map } from 'lodash';
 import PastEvents from 'routes/dashboard/PastEvents';
 import UpcomingEvents from 'routes/dashboard/UpcomingEvents';
 import EventCard from 'components/EventCard';
+import PageTitle from 'components/PageTitle';
 
 export default function Dashboard() {
   const { data, error } = useMyEvents();
@@ -38,12 +39,18 @@ export default function Dashboard() {
   );
 
   if (error) {
-    return <ErrorCallout>{error.message}</ErrorCallout>;
+    return (
+      <>
+        <PageTitle page="Dashboard" />
+        <ErrorCallout>{error.message}</ErrorCallout>
+      </>
+    );
   }
 
   return (
     <>
-      <title>Dashboard</title>
+      <PageTitle page="Dashboard" />
+      <Heading as="h1" className="sr-only">Dashboard</Heading>
       {announcementError && <ErrorCallout className="mb-3">{announcementError.message}</ErrorCallout>}
       <HeaderContainer>
         {!isEmpty(announcements) && (
@@ -52,7 +59,8 @@ export default function Dashboard() {
             map(announcements, ({ id, title, message }) => (
               <Callout.Root variant="surface" color={COLOR_WARNING} key={id}>
                 <Callout.Icon>
-                  <AnnouncementIcon aria-label="Warning" />
+                  {/* Decorative: every announcement was read as "Warning", whatever it said (WCAG 1.1.1). */}
+                  <AnnouncementIcon aria-hidden />
                 </Callout.Icon>
                 <Flex direction="column" className="-mt-[2px]">
                   <Text weight="bold" size="3">{title}</Text>
@@ -66,7 +74,7 @@ export default function Dashboard() {
         {liveEvents && liveEvents.length > 0 && (
           <Flex direction="column" gap="3">
             {liveEvents.map((event) => (
-              <EventCard key={event.id} event={event} />
+              <EventCard key={event.id} event={event} headingLevel={2} />
             ))}
           </Flex>
         )}
@@ -74,7 +82,7 @@ export default function Dashboard() {
 
       <Container size="4">
         <Flex direction="column" gap="4" my="8">
-          <Heading size="6">Your Upcoming Events</Heading>
+          <Heading as="h2" size="6">Your Upcoming Events</Heading>
           <UpcomingEvents />
 
           <PastEvents />

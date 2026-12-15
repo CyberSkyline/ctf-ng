@@ -6,11 +6,11 @@ import {
   Button,
   Callout,
   Flex,
-  Heading,
   Text,
 } from '@radix-ui/themes';
 import { TbCertificate, TbDownload } from 'react-icons/tb';
 import { Link } from 'react-router';
+import NewTabIndicator from './NewTabIndicator';
 
 export default function CertificateCallout({
   eventId,
@@ -57,12 +57,13 @@ export default function CertificateCallout({
         <TbCertificate />
       </Callout.Icon>
       <Flex direction="column" align="start">
-        <Heading size="2">Certificate of Completion</Heading>
+        <Text as="p" size="2" weight="bold">Certificate of Completion</Text>
         <Text size="2">Recognize your achievement with an official certificate of completion.</Text>
         <Button variant="soft" size="1" mt="3" asChild>
           <Link to={href} target="_blank" rel="noopener noreferrer">
             <TbDownload />
             Download
+            <NewTabIndicator icon={false} />
           </Link>
         </Button>
       </Flex>

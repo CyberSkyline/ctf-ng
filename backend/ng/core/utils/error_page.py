@@ -8,6 +8,7 @@ body leaves the user staring at raw text. These serve the app itself with the
 failure attached, so it renders with the rest of the app's chrome.
 """
 
+import logging
 from uuid import uuid4
 
 from flask import Response
@@ -27,6 +28,7 @@ def render_error_page(
     context: dict | None = None,
     detail: str | None = None,
     exc_info: bool = False,
+    level: int = logging.ERROR,
 ) -> Response:
     """
     Log a browser-facing failure and render the frontend error page for it.
@@ -45,6 +47,8 @@ def render_error_page(
         detail: Internal specifics (exception text, validation failure). Shown
             on the page only when the app is in debug mode, always logged.
         exc_info: Attach the active exception's traceback to the log entry.
+        level: Log level. Use WARNING for expected failures, such as an identity
+            provider denying a user: Sentry only raises issues for ERROR and up.
 
     Returns:
         An HTML response carrying the frontend app and the failure to display.
@@ -53,7 +57,8 @@ def render_error_page(
     """
     reference = uuid4().hex[:12]
 
-    logger.error(
+    logger.log(
+        level,
         log_message or f"Rendering error page: {code}",
         extra={
             "context": {

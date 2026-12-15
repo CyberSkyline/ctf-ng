@@ -99,7 +99,8 @@ def admins_only(f):
         if RoleEnum.ADMIN in get_user_roles():
             return f(*args, **kwargs)
         else:
-            abort(403)
+            # Custom description so the frontend can tell this apart from CTFd's bare CSRF 403
+            abort(403, description="You must be an admin to perform this action.")
 
     return admins_only_wrapper
 

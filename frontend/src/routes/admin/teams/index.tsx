@@ -4,6 +4,7 @@ import type { ColDef, ICellRendererParams } from 'ag-grid-community';
 import AdminGrid from 'components/AdminGrid';
 import Entity from 'components/Entity';
 import MemberCountBadge from 'components/MemberCountBadge';
+import PageTitle from 'components/PageTitle';
 import TeamSidebar from './TeamSidebar';
 
 // cellDataType is pinned explicitly. The infinite row model has no rowData for ag-grid to infer types from.
@@ -86,7 +87,7 @@ const colDefs: ColDef<Team>[] = [
 export default function AdminTeams() {
   return (
     <>
-      <title>Admin Teams</title>
+      <PageTitle page="Admin Teams" />
       <AdminGrid
         collectionKey="/admin/teams"
         columnDefs={colDefs}

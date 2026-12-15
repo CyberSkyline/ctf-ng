@@ -10,6 +10,7 @@ import AdminGrid from 'components/AdminGrid';
 import Entity from 'components/Entity';
 import { StatusBadgeCell } from 'components/StatusBadge';
 import type { IconType } from 'react-icons';
+import PageTitle from 'components/PageTitle';
 import MessagesSidebar from './MessagesSidebar';
 
 function NameLinkCell(
@@ -148,7 +149,7 @@ const colDefs: ColDef<AdminTicket>[] = [
 export default function AdminTickets() {
   return (
     <>
-      <title>Admin Tickets</title>
+      <PageTitle page="Admin Tickets" />
       <AdminGrid
         collectionKey="/admin/support/tickets"
         columnDefs={colDefs}

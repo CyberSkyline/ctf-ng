@@ -7,6 +7,7 @@ import AdminGrid from 'components/AdminGrid';
 import { ErrorCallout } from 'components/Callouts';
 import ChallengeIcon from 'components/ChallengeIcon';
 import Entity from 'components/Entity';
+import PageTitle from 'components/PageTitle';
 import ChallengeSidebar from './ChallengeSidebar';
 
 const colDefs: ColDef<Challenge>[] = [
@@ -73,7 +74,7 @@ export default function AdminChallenges() {
 
   return (
     <>
-      <title>Admin Challenges</title>
+      <PageTitle page="Admin Challenges" />
       <AdminGrid
         rowData={rowData}
         columnDefs={colDefs}

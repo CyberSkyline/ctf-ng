@@ -13,6 +13,7 @@ import {
 import { WarningCallout } from 'components/Callouts';
 import FormField from 'components/FormField';
 import Modal from 'components/Modal';
+import NewTabIndicator from 'components/NewTabIndicator';
 import { Controller } from 'react-hook-form';
 import { TbPencil } from 'react-icons/tb';
 
@@ -87,7 +88,10 @@ export default function AdminUpdateUserModal({ user }: {user: AdminUser}) {
               difficulties accessing their account and is just looking to update
               their email, they should do that via the
               {' '}
-              <RadixLink href="https://access.cisa.gov/" target="_blank">CISA Access Portal</RadixLink>
+              <RadixLink href="https://access.cisa.gov/" target="_blank" rel="noopener noreferrer">
+                CISA Access Portal
+                <NewTabIndicator />
+              </RadixLink>
               {' '}
               and our platform will
               update their account automatically at their next login.

@@ -61,10 +61,12 @@ export function redeemHint(
 ) {
   return apiMutation(`/events/${eventId}/challenges/${challengeId}/hint/${hintId}/redeem`, undefined, {
     method : 'POST',
-  }).then(() => {
-    // refresh the hints list when hint is redeemed
-    mutate(`/events/${eventId}/challenges/${challengeId}`);
-  });
+  }).then(() => (
+    // Refresh the hints list and wait for it, so callers stay busy until the revealed hint arrives (and a second
+    // redeem can't be sent in between). SWR doesn't reject when the refresh fails: it resolves with the cached
+    // challenge, which then still lacks the hint's text. Callers check for the text rather than for an error.
+    mutate<ReturnType<typeof useChallenge>['data']>(`/events/${eventId}/challenges/${challengeId}`)
+  ));
 }
 
 export function submitFlag(

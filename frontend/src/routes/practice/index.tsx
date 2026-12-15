@@ -8,6 +8,7 @@ import {
 } from '@radix-ui/themes';
 import RadixMarkdown from 'components/RadixMarkdown';
 import { Link } from 'react-router';
+import PageTitle from 'components/PageTitle';
 
 export default function Practice() {
   const { data } = usePracticeEvents();
@@ -16,10 +17,10 @@ export default function Practice() {
 
   return (
     <Container size="2" align="center" className="mt-12">
-      <title>Practice</title>
+      <PageTitle page="Practice" />
       <Card size="4" className="max-w-2xl">
         <Flex direction="column" gap="4">
-          <Heading size="6" align="center">Notice</Heading>
+          <Heading as="h1" size="6" align="center">Practice Area Notice</Heading>
           <Flex
             direction="column"
             gap="4"
@@ -44,11 +45,13 @@ For questions about access or eligibility, please [contact the President's Cup t
             </RadixMarkdown>
           </Flex>
           <Flex justify="between" className="border-t border-[var(--gray-7)]" pt="4">
-            <Button disabled={!practiceEvent}>
-              {practiceEvent
-                ? <Link to={`/events/${practiceEvent.id}`}>{practiceBtnText}</Link>
-                : practiceBtnText}
-            </Button>
+            {practiceEvent ? (
+              <Button asChild>
+                <Link to={`/events/${practiceEvent.id}`}>{practiceBtnText}</Link>
+              </Button>
+            ) : (
+              <Button disabled>{practiceBtnText}</Button>
+            )}
           </Flex>
         </Flex>
       </Card>

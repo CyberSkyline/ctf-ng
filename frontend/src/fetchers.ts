@@ -60,6 +60,31 @@ async function parseResponseData<T>(res: Response): Promise<ApiResponse<T>> {
   return parsedData as ApiResponse<T>;
 }
 
+// Werkzeug's default 403 description. CTFd's CSRF check aborts with a bare 403, so a mutation that fails
+// with exactly this message means the page's CSRF token no longer matches the session nonce. Our own
+// endpoints always return a custom message for 403s, so they never match this.
+const DEFAULT_FORBIDDEN_MESSAGE = 'You don\'t have the permission to access the requested resource. '
+  + 'It is either read-protected or not readable by the server.';
+
+const STALE_SESSION_MESSAGE = 'Your session has changed since this page was loaded '
+  + '(for example, you signed in or out in another tab). Please reload the page and try again.';
+
+/**
+ * Parses a mutation response, replacing CTFd's CSRF rejection with a message telling the user to reload.
+ * The CSRF token is embedded in the page at load time, so it goes stale whenever the session's nonce is
+ * regenerated (login, logout or impersonation in another tab) and only a reload picks up the new one.
+ */
+async function parseMutationResponseData<T>(res: Response): Promise<ApiResponse<T>> {
+  try {
+    return await parseResponseData<T>(res);
+  } catch (err) {
+    if (res.status === 403 && err instanceof Error && err.message === DEFAULT_FORBIDDEN_MESSAGE) {
+      throw new Error(STALE_SESSION_MESSAGE);
+    }
+    throw err;
+  }
+}
+
 /**
  * SWR fetcher for making backend API requests.
  * @param resource the resource to fetch, e.g. '/events'
@@ -102,7 +127,7 @@ export const apiMutation = async (resource: string, body: unknown, init?: Reques
     },
     body : JSON.stringify(body),
   });
-  const json = await parseResponseData(res);
+  const json = await parseMutationResponseData(res);
   return json.data;
 };
 
@@ -122,7 +147,7 @@ export const fileApiMutation = async (resource: string, formData: FormData, init
     ...init,
     body : formData,
   });
-  const json = await parseResponseData(res);
+  const json = await parseMutationResponseData(res);
   return json.data;
 };
 
