@@ -8,6 +8,7 @@ get_docker_hosts() to change.
 import logging
 from datetime import UTC, datetime
 
+from CTFd.models import db
 from CTFd.utils import get_app_config
 
 from ...challenge.models.ContainerBlueprint import ContainerBlueprint
@@ -110,7 +111,9 @@ def get_image_listing() -> dict:
 
 
 def is_known_image(image: str) -> bool:
-    return image == get_workspace_image() or image in ContainerBlueprint.collect_images()
+    if image == get_workspace_image():
+        return True
+    return db.session.query(ContainerBlueprint.query.filter_by(image=image).exists()).scalar()
 
 
 def pull_image_on_hosts(image: str, user_id: int) -> list[str]:
