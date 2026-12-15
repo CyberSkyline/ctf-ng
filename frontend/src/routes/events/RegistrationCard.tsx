@@ -68,7 +68,7 @@ export default function RegistrationCard({ event }: {event: Event}) {
               />
             </Box>
           )}
-          <Flex direction="row" gap="4" align="center" className="empty:!hidden">
+          <Flex direction="row" gap="4" align="start" className="empty:!hidden">
             <RequireEventPermission eventId={event.id} permission="CAN_LEAVE_TEAM" permissionDeniedPlaceholder={null}>
               <LeaveTeamModal event={event} />
             </RequireEventPermission>

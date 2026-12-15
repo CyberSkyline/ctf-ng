@@ -7,20 +7,23 @@ import {
 } from '@radix-ui/themes';
 import { Link } from 'react-router';
 import Accordion from 'components/Accordion';
+import NewTabIndicator from 'components/NewTabIndicator';
 import { PC_YEAR } from '@/constants';
+import PageTitle from 'components/PageTitle';
 import AdminFaqs from './AdminFaqs';
 
 export default function FAQPage() {
   return (
     <Container size="4">
+      <PageTitle page="FAQs" />
       <Flex gap="3" direction="column">
-        <Heading>FAQs</Heading>
+        <Heading as="h1">FAQs</Heading>
         <Accordion.Root
           type="multiple"
         >
 
           <Accordion.Item value="0">
-            <Accordion.Header>
+            <Accordion.Header level={2}>
               <Accordion.Trigger>
                 How do I log in?
               </Accordion.Trigger>
@@ -39,8 +42,9 @@ export default function FAQPage() {
               <Text as="p">
                 For instructions on how to create an account, please visit
                 {' '}
-                <RadixLink href={`https://presidentscup.cisa.gov/pc${PC_YEAR}/#registration`} target="_blank">
+                <RadixLink href={`https://presidentscup.cisa.gov/pc${PC_YEAR}/#registration`} target="_blank" rel="noopener noreferrer">
                   {`President's Cup Website`}
+                  <NewTabIndicator />
                 </RadixLink>
                 {' '}
                 for details.
@@ -49,7 +53,7 @@ export default function FAQPage() {
           </Accordion.Item>
 
           <Accordion.Item value="1">
-            <Accordion.Header>
+            <Accordion.Header level={2}>
               <Accordion.Trigger>
                 What if my personal information changes?
               </Accordion.Trigger>
@@ -58,7 +62,10 @@ export default function FAQPage() {
               <Text as="p">
                 If your personal information changes, you will need to go to
                 {' '}
-                <RadixLink href="https://access.cisa.gov/" target="_blank">CISA Access Portal</RadixLink>
+                <RadixLink href="https://access.cisa.gov/" target="_blank" rel="noopener noreferrer">
+                  CISA Access Portal
+                  <NewTabIndicator />
+                </RadixLink>
                 {' '}
                 to update it.
               </Text>
@@ -66,7 +73,7 @@ export default function FAQPage() {
           </Accordion.Item>
 
           <Accordion.Item value="2">
-            <Accordion.Header>
+            <Accordion.Header level={2}>
               <Accordion.Trigger>
                 How do I register for an event?
               </Accordion.Trigger>
@@ -96,7 +103,7 @@ export default function FAQPage() {
           </Accordion.Item>
 
           <Accordion.Item value="3">
-            <Accordion.Header>
+            <Accordion.Header level={2}>
               <Accordion.Trigger>
                 How do I join a team?
               </Accordion.Trigger>
@@ -118,7 +125,7 @@ export default function FAQPage() {
           </Accordion.Item>
 
           <Accordion.Item value="4">
-            <Accordion.Header>
+            <Accordion.Header level={2}>
               <Accordion.Trigger>
                 How do I reset my Kali workspace?
               </Accordion.Trigger>
@@ -126,6 +133,7 @@ export default function FAQPage() {
             <Accordion.Content>
               <Text as="p">
                 If your Kali workspace becomes unresponsive, go to the
+                {' '}
                 <RadixLink asChild><Link to="/profile">profile page</Link></RadixLink>
                 {' '}
                 and use the Workspace - Restart option.
@@ -141,17 +149,17 @@ export default function FAQPage() {
           </Accordion.Item>
 
           <Accordion.Item value="5">
-            <Accordion.Header>
+            <Accordion.Header level={2}>
               <Accordion.Trigger>
                 How do I get my certificate of completion?
               </Accordion.Trigger>
             </Accordion.Header>
             <Accordion.Content>
-              <Heading>Practice Area:</Heading>
+              <Heading as="h3">Practice Area:</Heading>
               <Text as="p">
                 Certificates are available on the challenge page after all questions in a challenge are answered correctly.
               </Text>
-              <Heading className="pt-2">Events:</Heading>
+              <Heading as="h3" className="pt-2">Events:</Heading>
               <Text as="p">
                 {`
                 Certificates are available on the event's page after the event has ended.

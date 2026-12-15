@@ -6,14 +6,15 @@ import {
   Button,
   Card,
   Container,
+  DataList,
   Flex,
   Grid,
   Heading,
-  Section,
   Separator,
   Text,
 } from '@radix-ui/themes';
 import { ErrorCallout } from 'components/Callouts';
+import PageTitle from 'components/PageTitle';
 import RichTextEditor from 'components/RichTextEditor';
 import { StatusBadge } from 'components/StatusBadge';
 import SupportAttachmentUpload from 'components/SupportAttachmentUpload';
@@ -21,10 +22,9 @@ import TicketMessagesCard from 'components/TicketMessagesCard';
 import { isNil, isUndefined, map } from 'lodash';
 import { useState } from 'react';
 import { TbArrowLeft } from 'react-icons/tb';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 
 export default function Detail() {
-  const navigate = useNavigate();
   const { idTicket } = useParams();
   const { data, error : errorMessages, isLoading } = useMyTicketMessages(Number(idTicket));
   const { data : currentUser, error : errorUser, isLoading : isLoadingUser } = useCurrentUser();
@@ -35,25 +35,33 @@ export default function Detail() {
   const [ resolveLoading, setResolveLoading ] = useState<boolean>(false);
   const [ replyLoading, setReplyLoading ] = useState<boolean>(false);
 
-  if (isLoading || isLoadingUser) { return null; }
+  const pageTitle = <PageTitle page="Support Ticket Detail" />;
+
+  if (isLoading || isLoadingUser) { return pageTitle; }
 
   if (isNil(currentUser) || errorUser) {
     return (
-      <ErrorCallout>
-        {isUndefined(errorUser)
-          ? 'User could not be found'
-          : errorUser.message}
-      </ErrorCallout>
+      <>
+        {pageTitle}
+        <ErrorCallout>
+          {isUndefined(errorUser)
+            ? 'User could not be found'
+            : errorUser.message}
+        </ErrorCallout>
+      </>
     );
   }
 
   if (isNil(data) || errorMessages) {
     return (
-      <ErrorCallout>
-        {isUndefined(errorMessages)
-          ? 'The data for this ticket could not be found'
-          : errorMessages.message}
-      </ErrorCallout>
+      <>
+        {pageTitle}
+        <ErrorCallout>
+          {isUndefined(errorMessages)
+            ? 'The data for this ticket could not be found'
+            : errorMessages.message}
+        </ErrorCallout>
+      </>
     );
   }
 
@@ -81,31 +89,34 @@ export default function Detail() {
     setReplyLoading(true);
 
     // add a new message to the ticket
+    // Clear the editor only once the message is saved, so a failed send keeps the user's text (WCAG 3.3.1).
     addNewTicketMessage(ticket.id, newText)
-      .catch((err) => setReplyError(err.message))
       .then(() => {
         setNewText('');
         setVersion((prev) => prev + 1); // This forces reMount of RichTextEditor
-      }).finally(() => setReplyLoading(false));
+      })
+      .catch((err) => setReplyError(err.message))
+      .finally(() => setReplyLoading(false));
   };
 
   return (
     <Container size="4">
-      <title>Support Ticket Detail</title>
-      <Flex direction="row" gap="4">
-        <Flex gap="3" direction="column" className="w-5/7">
+      {pageTitle}
+      {/* Side by side only from 768px; below that the sidebar was squeezed to about 90px at 320px (WCAG 1.4.10).
+          Radix sm and Tailwind md are both 768px (Tailwind sm is 640px), so the widths switch with the direction. */}
+      <Flex direction={{ initial : 'column', sm : 'row' }} gap="4">
+        <Flex gap="3" direction="column" className="w-full md:w-5/7 min-w-0">
           <Box maxWidth="200px">
-            <Button
-              variant="ghost"
-              onClick={() => { navigate('/support'); }}
-            >
-              <TbArrowLeft />
-              Support
+            <Button variant="ghost" asChild>
+              <Link to="/support">
+                <TbArrowLeft aria-hidden />
+                Support
+              </Link>
             </Button>
           </Box>
-          <Heading size="7">Ticket Detail</Heading>
+          <Heading as="h1" size="7">Ticket Detail</Heading>
           <Flex gap="2">
-            <Heading size="3">Subject:</Heading>
+            <Text size="3" weight="bold">Subject:</Text>
             <Text>{subject}</Text>
           </Flex>
           <Box maxWidth="200px">
@@ -117,7 +128,7 @@ export default function Detail() {
               Mark Ticket as Resolved
             </Button>
             {resolveError && (
-              <ErrorCallout>
+              <ErrorCallout announce>
                 {resolveError}
               </ErrorCallout>
             )}
@@ -131,6 +142,7 @@ export default function Detail() {
               initialValue={newText}
               onChange={setNewText}
               version={version}
+              aria-label="Reply"
             />
             <Button
               onClick={sendNewMessage}
@@ -140,55 +152,46 @@ export default function Detail() {
               Reply
             </Button>
             {replyError && (
-              <ErrorCallout>
+              <ErrorCallout announce>
                 {replyError}
               </ErrorCallout>
             )}
           </Flex>
         </Flex>
 
-        <Card size="3" className="w-2/7 h-fit">
+        <Card size="3" className="w-full md:w-2/7 h-fit">
           <Flex direction="column" gap="4">
-            <Section size="1">
-              Event
-              <Separator size="4" />
-              <Text>
-                {isNil(eventName) ? 'N/A' : eventName}
-              </Text>
-            </Section>
-            <Section size="1">
-              Team
-              <Separator size="4" />
-              <Text>
-                {isNil(teamName) ? 'N/A' : teamName}
-              </Text>
-            </Section>
-            <Section size="1">
-              Challenge
-              <Separator size="4" />
-              <Text>
-                {isNil(challengeName) ? 'N/A' : challengeName}
-              </Text>
-            </Section>
-            <Section size="1">
-              Status
-              <Separator size="4" />
-              <StatusBadge status={status} />
-            </Section>
-            <Section size="1">
-              Attachments
+            <DataList.Root orientation="vertical">
+              <DataList.Item>
+                <DataList.Label>Event</DataList.Label>
+                <DataList.Value>{isNil(eventName) ? 'N/A' : eventName}</DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Team</DataList.Label>
+                <DataList.Value>{isNil(teamName) ? 'N/A' : teamName}</DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Challenge</DataList.Label>
+                <DataList.Value>{isNil(challengeName) ? 'N/A' : challengeName}</DataList.Value>
+              </DataList.Item>
+              <DataList.Item>
+                <DataList.Label>Status</DataList.Label>
+                <DataList.Value><StatusBadge status={status} /></DataList.Value>
+              </DataList.Item>
+            </DataList.Root>
+            <Flex direction="column" gap="2">
+              <Heading as="h2" size="2" weight="regular" color="gray">Attachments</Heading>
               <Separator size="4" />
               <SupportAttachmentUpload
                 fileUploadPath={`/support/me/tickets/${idTicket}/upload`}
                 ticketMutationUrl={`/support/me/tickets/${idTicket}`}
               />
-              <br />
               <Grid columns="2" gap="1">
                 {map(attachments, (attachment : TicketAttachment) => (
                   <img key={attachment.id} src={attachment.download_url} alt={attachment.filename} />
                 ))}
               </Grid>
-            </Section>
+            </Flex>
           </Flex>
         </Card>
       </Flex>

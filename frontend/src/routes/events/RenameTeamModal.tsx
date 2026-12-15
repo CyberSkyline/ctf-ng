@@ -18,7 +18,7 @@ export default function RenameTeamModal({ event }: {event: Event}) {
       description={`Change your${isIndividual ? '' : ' team\'s'} name as it appears on the leaderboard.`}
       trigger={(
         <Button variant="ghost" color={COLOR_WARNING} disabled={!myTeam}>
-          <TbPencil />
+          <TbPencil aria-hidden />
           {isIndividual ? 'Change Name' : 'Rename Team'}
         </Button>
       )}
@@ -28,7 +28,15 @@ export default function RenameTeamModal({ event }: {event: Event}) {
     >
       {({ register, formState : { errors } }) => (
         <FormField label={isIndividual ? 'New Name' : 'New Team Name'} error={errors?.name}>
-          {(injected) => <TextField.Root {...register('name', { required : true, maxLength : 100 })} {...injected} />}
+          {(injected) => (
+            <TextField.Root
+              {...register('name', {
+                required : { value : true, message : 'Name is required' },
+                maxLength : { value : 100, message : 'Name must be at most 100 characters' },
+              })}
+              {...injected}
+            />
+          )}
         </FormField>
       )}
     </Modal>

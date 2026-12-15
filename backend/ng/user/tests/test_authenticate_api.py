@@ -3,12 +3,14 @@ Tests for the Okta authentication routes
 """
 
 import json
+import logging
 import re
 from urllib.parse import quote
 
 import pytest
 from CTFd.models import Users
 
+from ...core.utils.logger import PLUGIN_LOGGER_NAME
 from ..controllers import authenticate
 from ..models.User import User as NgUser
 
@@ -189,6 +191,80 @@ def test_callback_with_card_error(public_client):
     )
 
     assert rendered_error(response)["code"] == "sso_card_error"
+
+
+@pytest.fixture
+def plugin_logs(caplog):
+    """
+    Capture the plugin's log records. The plugin logger does not propagate to
+    the root logger caplog listens on, so propagation is enabled for the test.
+    """
+    plugin_logger = logging.getLogger(PLUGIN_LOGGER_NAME)
+    original_propagate = plugin_logger.propagate
+    plugin_logger.propagate = True
+
+    with caplog.at_level(logging.DEBUG, logger=PLUGIN_LOGGER_NAME):
+        yield caplog
+
+    plugin_logger.propagate = original_propagate
+
+
+def okta_error_callback(client, error, description):
+    """Drive a callback in which Okta returned an error instead of a code."""
+    with client.session_transaction() as sess:
+        sess["oauth_state"] = "expected-state"
+
+    return client.get(
+        "/ng/authenticate/okta/callback"
+        f"?error={quote(error)}&error_description={quote(description)}&state=expected-state"
+    )
+
+
+def callback_rejection_levels(caplog) -> list[int]:
+    return [r.levelno for r in caplog.records if r.getMessage().startswith("OAuth callback rejected")]
+
+
+def test_callback_with_password_reset_blocked(public_client):
+    """
+    Test that Okta refusing a password reset is reported with its own error
+    rather than the generic one.
+
+    The description is matched by substring, so this pins the string Okta sends.
+    """
+    response = okta_error_callback(
+        public_client,
+        "access_denied",
+        "Reset password is not allowed at this time. Please contact support for assistance.",
+    )
+
+    assert response.status_code == 400
+    assert rendered_error(response)["code"] == "sso_password_reset_blocked"
+
+
+@pytest.mark.parametrize("description", [
+    "Reset password is not allowed at this time. Please contact support for assistance.",
+    "The resource owner or authorization server denied the request",
+    "User denied access",
+])
+def test_callback_access_denied_logs_a_warning(public_client, plugin_logs, description):
+    """
+    Test that Okta denying a user is logged as a warning, so expected policy
+    rejections do not raise Sentry issues.
+    """
+    okta_error_callback(public_client, "access_denied", description)
+
+    assert callback_rejection_levels(plugin_logs) == [logging.WARNING]
+
+
+def test_callback_other_okta_errors_log_an_error(public_client, plugin_logs):
+    """
+    Test that Okta errors other than access_denied, which point at our own
+    configuration, are still logged as errors.
+    """
+    response = okta_error_callback(public_client, "invalid_client", "Client authentication failed")
+
+    assert rendered_error(response)["code"] == "sso_generic_error"
+    assert callback_rejection_levels(plugin_logs) == [logging.ERROR]
 
 
 def test_callback_without_authorization_code(public_client):

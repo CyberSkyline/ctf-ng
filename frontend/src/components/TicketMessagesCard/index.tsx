@@ -37,7 +37,7 @@ export default function TicketMessagesCard({
             <Text weight="bold" size="2">{formatDate(message.created_at)}</Text>
           </Flex>
           <Separator size="4" className="mb-1" />
-          <RadixMarkdown>
+          <RadixMarkdown headingOffset={1}>
             {message.text}
           </RadixMarkdown>
         </Card>

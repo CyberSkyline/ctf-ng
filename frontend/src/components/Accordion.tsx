@@ -42,18 +42,25 @@ function Item({
   );
 }
 
+/*
+  level:
+    - the heading level of the header element (default h3, Radix's default).
+      Set it to fit the page's heading outline, e.g. 2 for questions directly under the page h1.
+*/
 function Header({
   className,
+  children,
+  level = 3,
   ...props
-}: ComponentProps<typeof RadixAccordion.Header>) {
+}: ComponentProps<typeof RadixAccordion.Header> & { level?: 2 | 3 | 4 | 5 | 6 }) {
+  const HeadingTag = `h${level}` as const;
+
   return (
-    <RadixAccordion.Header
-      className={twMerge(
-        'm-0',
-        className,
-      )}
-      {...props}
-    />
+    <RadixAccordion.Header asChild {...props}>
+      <HeadingTag className={twMerge('m-0', className)}>
+        {children}
+      </HeadingTag>
+    </RadixAccordion.Header>
   );
 }
 

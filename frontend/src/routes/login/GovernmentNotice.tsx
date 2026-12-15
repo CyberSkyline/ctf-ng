@@ -7,12 +7,16 @@ import {
   Text,
 } from '@radix-ui/themes';
 import { PC_YEAR } from '@/constants';
+import { useId } from 'react';
+import NewTabIndicator from 'components/NewTabIndicator';
 
 export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
+  const headingId = useId();
+
   return (
     <Card size="4" className="max-w-2xl">
       <Flex direction="column" gap="4">
-        <Heading size="6" align="center">
+        <Heading as="h1" size="6" align="center" id={headingId}>
           NOTICE
         </Heading>
         <Flex
@@ -23,6 +27,11 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
           overflowY="auto"
           px="4"
           className="max-h-[50vh]"
+          // A scroll area that can't take focus can't be scrolled by keyboard in browsers that don't make it
+          // focusable themselves, such as Safari (WCAG 2.1.1). Focusable, it needs a role and a name.
+          tabIndex={0}
+          role="region"
+          aria-labelledby={headingId}
         >
           <Text size="2">
             You are about to access a Department of Homeland Security computer system.
@@ -46,7 +55,7 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
             DHS may conduct monitoring activities without further notice.
           </Text>
 
-          <Heading size="4">
+          <Heading as="h2" size="4">
             Cookie Policy
           </Heading>
           <Text size="2">
@@ -54,7 +63,7 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
             When you login, we add a cookie that gets sent back to this server with each request for the duration of your session.
           </Text>
 
-          <Heading size="4">
+          <Heading as="h2" size="4">
             Privacy Policy
           </Heading>
           <Text size="2">
@@ -62,7 +71,7 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
             This information is available to DHS CISA staff for the purpose of analyzing participation and communicating with participants.
           </Text>
 
-          <Heading size="4">
+          <Heading as="h2" size="4">
             Terms of Service
           </Heading>
           <Text size="2">
@@ -72,7 +81,7 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
               out of third party privacy policies if permitted by such privacy policy.`}
           </Text>
 
-          <Heading size="4">
+          <Heading as="h2" size="4">
             Privacy Act Statement
           </Heading>
           <Text size="2">
@@ -100,13 +109,16 @@ export default function GovernmentNotice({ onAccept }: {onAccept: () => void}) {
               President's Cup.`}
           </Text>
 
-          <Heading size="4">
+          <Heading as="h2" size="4">
             Competition Rules
           </Heading>
           <Text size="2">
             {`Users agree to abide by all rules set forth by the competition. These rules include,
               but are not limited to, the competition rules outlined on the `}
-            <RadixLink href={`https://presidentscup.cisa.gov/pc${PC_YEAR}/#rules`} target="_blank">{`President's Cup Website`}</RadixLink>
+            <RadixLink href={`https://presidentscup.cisa.gov/pc${PC_YEAR}/#rules`} target="_blank" rel="noopener noreferrer">
+              {`President's Cup Website`}
+              <NewTabIndicator />
+            </RadixLink>
             .
           </Text>
           <Text size="2">

@@ -6,15 +6,16 @@ import {
   Container,
   Flex,
   Spinner,
+  Text,
   Tooltip,
 } from '@radix-ui/themes';
 import { ModuleRegistry, TooltipModule } from 'ag-grid-community';
 import { AgGridReact, type CustomCellRendererProps } from 'ag-grid-react';
+import AdminOverride from 'components/AdminOverride';
 import { ErrorCallout, WarningCallout } from 'components/Callouts';
 import { keyBy, map } from 'lodash';
 import { TbInfoCircle } from 'react-icons/tb';
 import { useParams } from 'react-router';
-import AdminOverride from 'components/AdminOverride';
 import TeamPerformance from './TeamPerformance';
 
 function SponsorCell({ sponsors, lookup }: {sponsors: Sponsor[], lookup: Record<string, UploadedFile>}) {
@@ -26,11 +27,13 @@ function SponsorCell({ sponsors, lookup }: {sponsors: Sponsor[], lookup: Record<
           url = lookup[logo]?.download_url;
         }
 
+        const label = name || 'Sponsor';
+
         return (
           <Tooltip content={name} key={id}>
             {url
-              ? <img src={url} alt="" className="h-9 w-9 object-cover" />
-              : <TbInfoCircle key={id} className="h-9 w-9 object-cover" />}
+              ? <img src={url} alt={label} className="h-9 w-9 object-cover" />
+              : <TbInfoCircle key={id} className="h-9 w-9 object-cover" role="img" aria-label={label} />}
           </Tooltip>
         );
       })}
@@ -68,6 +71,12 @@ export default function LeaderboardTab() {
             ? <WarningCallout>The leaderboard for this event is currently hidden.</WarningCallout>
             : <ErrorCallout>{leaderboardError.message}</ErrorCallout>
           )}
+
+        {!leaderboardError && event && (
+          <Text as="p" size="2" color="gray">
+            Offset of Submission is the time between starting the competition and the last correct submission.
+          </Text>
+        )}
 
         {!leaderboardError && event && (
           <AgGridReact
@@ -118,8 +127,9 @@ export default function LeaderboardTab() {
             paginationPageSize={20}
             domLayout="autoHeight"
             loadingOverlayComponent={Spinner}
-            suppressCellFocus
-            suppressHeaderFocus
+            // WCAG 2.1.1: arrow keys move between cells and headers; Tab leaves the grid instead of stepping through every cell.
+            tabToNextCell={() => false}
+            tabToNextHeader={() => false}
             tooltipShowDelay={500}
           />
         )}

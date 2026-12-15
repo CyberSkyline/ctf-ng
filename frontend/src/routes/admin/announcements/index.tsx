@@ -7,6 +7,7 @@ import AnnouncementTypeBadge from 'components/AnnouncementTypeBadge';
 import { UserIcon } from '@/constants';
 import type { ColDef, ICellRendererParams } from 'ag-grid-community';
 import type { Announcement } from '@/types';
+import PageTitle from 'components/PageTitle';
 import AnnouncementModal from './AnnouncementModal';
 import AnnouncementSidebar from './AnnouncementSidebar';
 
@@ -55,7 +56,7 @@ export default function AdminAnnouncements() {
 
   return (
     <>
-      <title>Admin Announcements</title>
+      <PageTitle page="Admin Announcements" />
       <AdminGrid
         rowData={data ?? []}
         columnDefs={colDefs}

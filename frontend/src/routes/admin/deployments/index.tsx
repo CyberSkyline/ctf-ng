@@ -2,6 +2,7 @@ import type { Deployment } from '@/types';
 import { Flex } from '@radix-ui/themes';
 import type { ColDef } from 'ag-grid-community';
 import AdminGrid from 'components/AdminGrid';
+import PageTitle from 'components/PageTitle';
 import DeploymentSidebar from './DeploymentSidebar';
 
 // specify types explicitly since there's no rowData to infer from
@@ -44,7 +45,7 @@ const colDefs: ColDef<Deployment>[] = [
 export default function AdminDeployments() {
   return (
     <Flex direction="row" gap="4" className="h-full w-full">
-      <title>Admin Deployments</title>
+      <PageTitle page="Admin Deployments" />
       <AdminGrid
         collectionKey="/admin/container/deployment"
         columnDefs={colDefs}
