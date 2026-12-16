@@ -7,6 +7,7 @@ import {
 } from '@radix-ui/themes';
 import { Link } from 'react-router';
 import Accordion from 'components/Accordion';
+import { KEYBOARD_TERMINAL_REQUEST_PATH, OtherAccommodations, TIMED_EVENT_WARNING } from 'components/Accommodations';
 import NewTabIndicator from 'components/NewTabIndicator';
 import { PC_YEAR } from '@/constants';
 import PageTitle from 'components/PageTitle';
@@ -165,6 +166,38 @@ export default function FAQPage() {
                 Certificates are available on the event's page after the event has ended.
               `}
               </Text>
+            </Accordion.Content>
+          </Accordion.Item>
+          <Accordion.Item value="6">
+            <Accordion.Header level={2}>
+              <Accordion.Trigger>
+                Can I use my workspace with only a keyboard or a screen reader?
+              </Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Content>
+              <Flex direction="column" gap="2">
+                <Text as="p">
+                  Yes. Your Kali workspace normally opens as a graphical desktop, which screen readers can&apos;t read.
+                  An admin can switch your account to a keyboard terminal: a text shell into the same workspace, with
+                  the same tools, that works with screen readers and the keyboard.
+                </Text>
+                <Text as="p">
+                  To get it,
+                  {' '}
+                  <RadixLink asChild><Link to={KEYBOARD_TERMINAL_REQUEST_PATH}>request a keyboard terminal</Link></RadixLink>
+                  {' '}
+                  through support.
+                  {' '}
+                  {TIMED_EVENT_WARNING}
+                  {' '}
+                  See the
+                  {' '}
+                  <RadixLink asChild><Link to="/accessibility">accessibility page</Link></RadixLink>
+                  {' '}
+                  for details.
+                </Text>
+                <OtherAccommodations />
+              </Flex>
             </Accordion.Content>
           </Accordion.Item>
         </Accordion.Root>

@@ -18,6 +18,12 @@ export default function FooterBar() {
           >
             FAQs
           </NavLink>
+          <NavLink
+            className={itemClass}
+            to="/accessibility"
+          >
+            Accessibility
+          </NavLink>
           <NavLink className={itemClass} to="https://presidentscup.cisa.gov">
             {'President\'s Cup'}
           </NavLink>
