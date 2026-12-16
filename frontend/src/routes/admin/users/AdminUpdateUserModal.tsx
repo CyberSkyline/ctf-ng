@@ -40,6 +40,7 @@ export default function AdminUpdateUserModal({ user }: {user: AdminUser}) {
           adminUpdateUser(user.id, {
             name : data.name,
             email : data.email,
+            accessibility : data.accessibility,
             // blank password field means leave it unchanged
             ...(data.password ? { password : data.password } : {}),
           }),
@@ -53,6 +54,7 @@ export default function AdminUpdateUserModal({ user }: {user: AdminUser}) {
         email : user.email,
         admin : user.roles.includes('admin'),
         support : user.roles.includes('support'),
+        accessibility : user.accessibility ?? false,
         password : '',
         confirmPassword : '',
       }}
@@ -180,6 +182,33 @@ export default function AdminUpdateUserModal({ user }: {user: AdminUser}) {
             </FormField>
 
           </Flex>
+
+          <FormField
+            label="Accessibility Mode (terminal instead of VNC desktop)"
+            error={errors.accessibility}
+          >
+            {(injected) => (
+              <Controller
+                control={control}
+                name="accessibility"
+                rules={{}}
+                render={({ field }) => (
+                  <Box>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={(checked) => {
+                        field.onChange(checked);
+                      }}
+                      name={field.name}
+                      ref={field.ref}
+                      size="3"
+                      {...injected}
+                    />
+                  </Box>
+                )}
+              />
+            )}
+          </FormField>
         </>
       )}
     </Modal>

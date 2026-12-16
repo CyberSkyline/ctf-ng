@@ -36,6 +36,11 @@ class User(db.Model):
     id = db.Column(db.Integer, db.ForeignKey("users.id"), primary_key=True)  # links to ctfd's main users table
     sponsor_id = db.Column(db.Integer, db.ForeignKey("ng_sponsors.id"), nullable=True)
     oauth_id = db.Column(db.String(256), nullable=True)
+    # When enabled, the user gets a terminal into their workspace instead of the noVNC desktop
+    accessibility = db.Column(db.Boolean, default=False, nullable=False)
+
+    # Fields stored on ng_users (rather than CTFd's users table) that update() may set
+    NG_UPDATABLE_FIELDS = frozenset({"accessibility"})
 
     ctfd_user = db.relationship(
         "Users",
@@ -70,6 +75,7 @@ class User(db.Model):
                 "role": "unknown",
                 "registered_at": "",
                 "affiliation": self.affiliation.serialize() if self.affiliation else None,
+                "accessibility": False,
             }
 
         if include_admin_fields:
@@ -82,6 +88,7 @@ class User(db.Model):
                 "affiliation": self.affiliation.serialize(include_admin_fields=True) if self.affiliation else None,
                 "banned": self.ctfd_user.banned,
                 "is_sso": self.oauth_id is not None,
+                "accessibility": bool(self.accessibility),
             }
         return {
             "id": self.id,
@@ -89,6 +96,7 @@ class User(db.Model):
             "email": self.ctfd_user.email,
             "registered_at": self.ctfd_user.created.isoformat() + "Z",
             "affiliation": self.affiliation.serialize() if self.affiliation else None,
+            "accessibility": bool(self.accessibility),
         }
 
     @classmethod
@@ -101,6 +109,8 @@ class User(db.Model):
             validator.validate_string(data, "email", 128, required=True, friendly_name="Email")
         if "password" in data:
             validator.validate_string(data, "password", 128, required=True, friendly_name="Password", trim_whitespace=False)
+        if "accessibility" in data:
+            validator.validate_boolean(data, "accessibility", required=True, friendly_name="Accessibility")
 
         return validator.validate()
 
@@ -348,6 +358,8 @@ class User(db.Model):
                 raise BusinessLogicError("That email is already in use by another account", "email")
 
         for key, value in kwargs.items():
-            if hasattr(self.ctfd_user, key):
+            if key in self.NG_UPDATABLE_FIELDS:
+                setattr(self, key, value)
+            elif hasattr(self.ctfd_user, key):
                 setattr(self.ctfd_user, key, value)
         db.session.commit()
