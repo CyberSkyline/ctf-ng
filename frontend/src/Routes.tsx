@@ -27,6 +27,9 @@ import Practice from 'routes/practice';
 // FAQ
 import FAQPage from 'routes/faq';
 
+// Accessibility
+import AccessibilityPage from 'routes/accessibility';
+
 // Admin Section
 import AdminAnnouncements from 'routes/admin/announcements';
 import AdminApiTest from 'routes/admin/api-test';
@@ -78,6 +81,10 @@ function Routes() {
     {
       path : '/faq',
       element : <FAQPage />,
+    },
+    {
+      path : '/accessibility',
+      element : <AccessibilityPage />,
     },
     {
       path : '/admin',
