@@ -23,7 +23,7 @@ import {
   type FieldError,
 } from 'react-hook-form';
 import { TbArrowLeft } from 'react-icons/tb';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import PageTitle from 'components/PageTitle';
 
 type CreateInputs = {
@@ -32,6 +32,16 @@ type CreateInputs = {
   event_id?: string,
   challenge_id?: string,
 }
+
+// Pre-filled tickets, picked with ?request=<key>. Only these fixed texts can be filled in from the URL.
+// event_id 'None' marks a request about the account, not an event, so there's no dropdown to work through first.
+const TICKET_PRESETS: Record<string, { subject: string, text: string, event_id?: string }> = {
+  'keyboard-terminal' : {
+    subject : 'Keyboard terminal request',
+    text : 'Please turn on the keyboard terminal for my account, so my workspace opens as a text terminal instead of the graphical desktop.',
+    event_id : 'None',
+  },
+};
 
 function ChallengesDropdown({ control, error, eventId }: {control: Control<CreateInputs>, error?: FieldError, eventId: number}) {
   const { data : challenges, error : challengeError } = useMyChallenges(eventId);
@@ -60,6 +70,8 @@ function ChallengesDropdown({ control, error, eventId }: {control: Control<Creat
 
 export default function CreateTicket() {
   const navigate = useNavigate();
+  const [ searchParams ] = useSearchParams();
+  const preset = TICKET_PRESETS[searchParams.get('request') ?? ''];
 
   const {
     control,
@@ -69,9 +81,9 @@ export default function CreateTicket() {
     watch,
   } = useForm<CreateInputs>({
     defaultValues : {
-      subject : undefined,
-      text : undefined,
-      event_id : '',
+      subject : preset?.subject,
+      text : preset?.text,
+      event_id : preset?.event_id ?? '',
       challenge_id : '',
     },
   });

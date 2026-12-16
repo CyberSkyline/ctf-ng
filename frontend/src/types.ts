@@ -48,6 +48,8 @@ export interface User {
   roles: string[];
   registered_at: string;
   affiliation: Sponsor | null;
+  /** When true the user gets a terminal into their workspace instead of the NoVNC desktop. */
+  accessibility: boolean;
 }
 
 export interface EmailPreferences {
