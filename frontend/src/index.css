@@ -45,6 +45,17 @@
   color: #007a69;
 }
 
+/*
+ * WCAG 1.4.1: links in text were told apart from it by color alone, and in dark mode the link teal is
+ * only 1.56:1 against body text (3:1 plus a non-color cue is needed). Underline Radix links by default;
+ * pass underline="hover" or "none" to opt out. currentColor because Radix's 20%-alpha underline is
+ * barely visible on the dark background.
+ */
+.rt-Link.rt-underline-auto:where(:any-link, button) {
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+}
+
 .radix-themes {
   --default-font-family: Inter, sans-serif;
   --em-font-family: Inter, sans-serif;
