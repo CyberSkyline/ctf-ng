@@ -8,7 +8,7 @@ import { chain } from 'lodash';
 import EventCard from 'components/EventCard';
 
 export default function PastEvents() {
-  const currentTime = useServerTime()
+  const currentTime = useServerTime();
   const { data, error } = useMyEvents();
   const pastEvents = data?.filter((event) => event.end_time && currentTime > new Date(event.end_time));
 

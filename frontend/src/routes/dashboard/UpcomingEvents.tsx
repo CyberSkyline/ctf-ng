@@ -6,7 +6,7 @@ import EventGrid from 'components/EventGrid';
 import { Link } from 'react-router';
 
 export default function UpcomingEvents() {
-  const currentTime = useServerTime()
+  const currentTime = useServerTime();
   const { data, error, isLoading } = useMyEvents();
   const upcomingEvents = data?.filter((event) => !event.start_time || currentTime < new Date(event.start_time));
 

@@ -34,7 +34,7 @@ export function useEvent(eventId: number | null) {
 
 export function useEventStatus(eventId: number | null) {
   const { data, error, isLoading } = useEvent(eventId);
-  const currentTime = useServerTime()
+  const currentTime = useServerTime();
 
   return {
     isRegistrationOpen : !!(data && data.registration_open

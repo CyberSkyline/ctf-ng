@@ -46,7 +46,7 @@ function LoadingBox() {
 }
 
 export default function AvailableEvents() {
-  const currentTime = useServerTime()
+  const currentTime = useServerTime();
   const { data : events, error, isLoading } = useCompetitionEvents();
   const { isUnauthenticated } = useAuth();
 
@@ -86,7 +86,7 @@ export default function AvailableEvents() {
         .reverse()
         .value(),
     };
-  }, [ filteredEvents ]);
+  }, [ filteredEvents, currentTime ]);
 
   // The results change silently as you type; say how many match, as the challenge search does (WCAG 4.1.3).
   // Only for a search: not on first load, and not when it's cleared. Once per search, so a background refresh of

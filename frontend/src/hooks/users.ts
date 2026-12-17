@@ -64,7 +64,7 @@ export function useRegistration(eventId: number | null) {
   const { data, error, isLoading } = useSWR<Team[], Error>(
     !isUnauthenticated && !!eventId && '/users/me/teams',
   );
-  const currentTime = useServerTime()
+  const currentTime = useServerTime();
 
   const myTeam = data?.find((team) => team.event_id === eventId);
 
