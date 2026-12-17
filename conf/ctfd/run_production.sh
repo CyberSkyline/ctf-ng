@@ -7,7 +7,6 @@ eval "$(python3 "$APP_ROOT/conf/ctfd/init_secrets.py")"
 
 WORKERS=${WORKERS:-1}
 WORKER_CLASS=${WORKER_CLASS:-gevent}
-ACCESS_LOG=${ACCESS_LOG:--}
 ERROR_LOG=${ERROR_LOG:--}
 WORKER_TEMP_DIR=${WORKER_TEMP_DIR:-/dev/shm}
 SECRET_KEY=${SECRET_KEY:-}
@@ -34,12 +33,12 @@ flask db upgrade
 
 celery -A CTFd.plugins.ng.containers.tasks worker --loglevel=INFO &
 
-# Start CTFd (without exec so the shell stays as PID 1 and manages both processes)
+# Start CTFd (without exec so the shell stays as PID 1 and manages both processes).
+# No gunicorn access log - nginx already logs every request
 echo "Starting CTFd"
 gunicorn 'CTFd:create_app()' \
     --bind '0.0.0.0:8000' \
     --workers $WORKERS \
     --worker-tmp-dir "$WORKER_TEMP_DIR" \
     --worker-class "$WORKER_CLASS" \
-    --access-logfile "$ACCESS_LOG" \
     --error-logfile "$ERROR_LOG"
