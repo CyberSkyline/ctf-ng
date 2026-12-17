@@ -19,6 +19,7 @@ from ...support.routes import support_user_namespace, support_admin_namespace
 from ...sponsors.routes import sponsors_user_namespace, sponsors_admin_namespace
 from ...fileuploads.routes import fileuploads_namespace
 from ...feedback.routes import feedback_user_namespace, feedback_admin_namespace
+from .routes import server_time_namespace
 
 
 from ...admin.routes.admin import admin_namespace
@@ -170,6 +171,7 @@ api_v1.add_namespace(permissions_user_namespace, path="/permissions")
 api_v1.add_namespace(sponsors_user_namespace, path="/sponsors")
 api_v1.add_namespace(fileuploads_namespace, path='/fileuploads')
 api_v1.add_namespace(feedback_user_namespace, path="/events")
+api_v1.add_namespace(server_time_namespace, path="/server_time")
 
 # Admin namespaces
 api_v1.add_namespace(admin_namespace, path="/admin")

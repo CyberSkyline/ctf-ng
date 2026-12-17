@@ -1,4 +1,5 @@
 import { radixTheme } from '@/grid';
+import useServerTime from '@/hooks/serverTime';
 import { useChallengeFeedback } from '@/hooks/feedback';
 import type { Challenge, Feedback } from '@/types';
 import {
@@ -72,6 +73,7 @@ const colDefs = [
 export default function ChallengeFeedbackTab({ challenge }: {challenge: Challenge}) {
   const gridRef = useRef<AgGridReact>(null);
   const { data : feedback, isLoading, error } = useChallengeFeedback(challenge.event_id, challenge.id);
+  const currentTime = useServerTime();
 
   const exportCsv = () => {
     if (!gridRef.current) return;
@@ -91,7 +93,7 @@ export default function ChallengeFeedbackTab({ challenge }: {challenge: Challeng
       .map((column) => column.getColId());
 
     gridRef.current.api.exportDataAsCsv({
-      fileName : `${new Date().toISOString().slice(0, 10)} - ${challenge.name} Feedback.csv`,
+      fileName : `${currentTime.now.toISOString().slice(0, 10)} - ${challenge.name} Feedback.csv`,
       columnKeys,
     });
   };

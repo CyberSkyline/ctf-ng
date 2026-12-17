@@ -1,3 +1,4 @@
+import useServerTime from '@/hooks/serverTime';
 import { useCompetitionEvents } from '@/hooks/events';
 import type { Event } from '@/types';
 import {
@@ -45,6 +46,7 @@ function LoadingBox() {
 }
 
 export default function AvailableEvents() {
+  const currentTime = useServerTime();
   const { data : events, error, isLoading } = useCompetitionEvents();
   const { isUnauthenticated } = useAuth();
 
@@ -60,7 +62,7 @@ export default function AvailableEvents() {
   }, [ events, search ]);
 
   const { upcomingEvents, groupedPastEvents } = useMemo(() => {
-    const now = new Date();
+    const { now } = currentTime;
 
     const upcoming: Event[] = [];
     const past: Event[] = [];
@@ -84,7 +86,7 @@ export default function AvailableEvents() {
         .reverse()
         .value(),
     };
-  }, [ filteredEvents ]);
+  }, [ filteredEvents, currentTime ]);
 
   // The results change silently as you type; say how many match, as the challenge search does (WCAG 4.1.3).
   // Only for a search: not on first load, and not when it's cleared. Once per search, so a background refresh of

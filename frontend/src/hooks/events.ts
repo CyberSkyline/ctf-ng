@@ -8,6 +8,7 @@ import type {
   TeamMember,
 } from '@/types';
 import useSWR, { mutate } from 'swr';
+import useServerTime from '@/hooks/serverTime';
 
 /**
  * Retrieves a list of all public and registerable competition events
@@ -33,16 +34,17 @@ export function useEvent(eventId: number | null) {
 
 export function useEventStatus(eventId: number | null) {
   const { data, error, isLoading } = useEvent(eventId);
+  const currentTime = useServerTime();
 
   return {
     isRegistrationOpen : !!(data && data.registration_open
-      && (!data.registration_start_date || new Date(data.registration_start_date) <= new Date())
-      && (!data.registration_end_date || new Date(data.registration_end_date) >= new Date())
+      && (!data.registration_start_date || new Date(data.registration_start_date) <= currentTime.now)
+      && (!data.registration_end_date || new Date(data.registration_end_date) >= currentTime.now)
     ),
     isOngoing : !!(data
-       && (!data.start_time || new Date(data.start_time) <= new Date())
-       && (!data.end_time || new Date(data.end_time) >= new Date())),
-    isConcluded : !!(data && data.end_time && new Date(data.end_time) < new Date()),
+       && (!data.start_time || new Date(data.start_time) <= currentTime.now)
+       && (!data.end_time || new Date(data.end_time) >= currentTime.now)),
+    isConcluded : !!(data && data.end_time && new Date(data.end_time) < currentTime.now),
     isLoading,
     error,
     event : data,

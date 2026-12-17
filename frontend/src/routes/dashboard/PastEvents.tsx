@@ -1,3 +1,4 @@
+import useServerTime from '@/hooks/serverTime';
 import { useMyEvents } from '@/hooks/events';
 import { Grid, Heading } from '@radix-ui/themes';
 import { ErrorCallout } from 'components/Callouts';
@@ -7,8 +8,9 @@ import { chain } from 'lodash';
 import EventCard from 'components/EventCard';
 
 export default function PastEvents() {
+  const currentTime = useServerTime();
   const { data, error } = useMyEvents();
-  const pastEvents = data?.filter((event) => event.end_time && new Date() > new Date(event.end_time));
+  const pastEvents = data?.filter((event) => event.end_time && currentTime.now > new Date(event.end_time));
 
   const groupedEvents = useMemo(() => chain(pastEvents)
     .sortBy((event) => (event.start_time ? new Date(event.start_time).getTime() : 0))

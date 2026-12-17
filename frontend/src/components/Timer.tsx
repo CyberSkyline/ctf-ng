@@ -6,6 +6,7 @@ import {
 } from '@radix-ui/themes';
 import { useEffect, useId, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
+import useServerTime from '@/hooks/serverTime';
 
 export default function Timer(
   {
@@ -21,6 +22,7 @@ export default function Timer(
   const [ timerString, setTimerString ] = useState('');
   const [ hidden, setHidden ] = useState(false);
   const descriptionId = useId();
+  const currentTime = useServerTime();
 
   useEffect(() => {
     let interval: number | undefined;
@@ -31,7 +33,7 @@ export default function Timer(
         return;
       }
 
-      const now = new Date();
+      const { now } = currentTime;
       const diff = target.getTime() - now.getTime();
 
       if (diff <= 0) {
@@ -60,7 +62,7 @@ export default function Timer(
     // we update more than once a second for better accuracy and to avoid skipped seconds
     interval = setInterval(updateTimer, 250);
     return () => clearInterval(interval);
-  }, [ target, hidden, onEnd ]);
+  }, [ target, hidden, onEnd, currentTime ]);
 
   // The visible digits are one box per character, which screen readers would spell out, so the button gets a
   // stable name and pressed state, and the current time is its description (WCAG 1.3.1, 4.1.2). The description
