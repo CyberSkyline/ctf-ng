@@ -1,5 +1,11 @@
 version: '3.8'
 
+x-cloudwatch-options: &cloudwatch-options
+  awslogs-region: ${AWS_REGION:-us-east-1}
+  tag: '{{.Name}}/{{.ID}}'
+  mode: non-blocking
+  max-buffer-size: 4m
+
 services:
   ctfd:
     hostname: 'ctfng_app-{{.Task.Slot}}'
@@ -43,7 +49,11 @@ services:
       ctf-internal:
         aliases:
           - 'ctfng_app-{{.Task.Slot}}'
-    tty: true
+    logging:
+      driver: awslogs
+      options:
+        <<: *cloudwatch-options
+        awslogs-group: /ctf-ng/${CTFD_ENVIRONMENT:?CTFD_ENVIRONMENT must be set}/ctfd
     entrypoint: /bin/bash
     command: -c "cd /opt/CTFd && /opt/CTFd/conf/ctfd/run_production.sh"
 
@@ -75,6 +85,11 @@ services:
         published: 443
     networks:
       - ctf-network
+    logging:
+      driver: awslogs
+      options:
+        <<: *cloudwatch-options
+        awslogs-group: /ctf-ng/${CTFD_ENVIRONMENT:?CTFD_ENVIRONMENT must be set}/nginx
     entrypoint: /bin/bash
     command: -c "/opt/nginx/conf/init_ssl.sh && nginx -g 'daemon off;'"
 
@@ -112,6 +127,11 @@ services:
     networks:
       - ctf-network
       - ctf-internal
+    logging:
+      driver: awslogs
+      options:
+        <<: *cloudwatch-options
+        awslogs-group: /ctf-ng/${CTFD_ENVIRONMENT:?CTFD_ENVIRONMENT must be set}/grafana
 
 networks:
   ctf-network:
