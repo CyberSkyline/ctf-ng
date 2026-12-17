@@ -1,5 +1,6 @@
 import pytest
-from datetime import datetime
+from ..utils import utc_now
+from datetime import datetime, timedelta
 
 class TestServerTimeEndpoint:
   """
@@ -16,4 +17,7 @@ class TestServerTimeEndpoint:
       assert data["data"]["server_time"] is not None
       # Check the response is a valid datetime
       assert isinstance(data["data"]["server_time"], str)
-      assert datetime.fromisoformat(data["data"]["server_time"])
+      server_time = datetime.fromisoformat(
+        data["data"]["server_time"]
+      )
+      assert abs(server_time - utc_now()) < timedelta(minutes=1)

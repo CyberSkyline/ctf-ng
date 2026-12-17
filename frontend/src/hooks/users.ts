@@ -1,7 +1,7 @@
 import { ROUTEPREFIX } from '@/constants';
 import { apiMutation } from '@/fetchers';
 import { useMyEvents } from '@/hooks/events';
-import { useServerTime } from '@/hooks/serverTime';
+import useServerTime from '@/hooks/serverTime';
 import type {
   AdminUser,
   EmailPreferences,
@@ -72,7 +72,7 @@ export function useRegistration(eventId: number | null) {
     isRegistered : !!myTeam,
     isUnregistered : !myTeam && !isLoading && !error,
     isStarted : !!myTeam?.start_timestamp,
-    isFinished : !!(myTeam?.end_time && new Date(myTeam.end_time) < currentTime),
+    isFinished : !!(myTeam?.end_time && new Date(myTeam.end_time) < currentTime.now),
     team : myTeam,
     error,
     isLoading,

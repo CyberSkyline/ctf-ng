@@ -1,8 +1,7 @@
 from flask_restx import Namespace, Resource
 
 from ...core.middleware import ( public_endpoint )
-from ...core.utils import ( success_response )
-from datetime import datetime
+from ...core.utils import ( success_response, utc_now )
 
 server_time_namespace = Namespace(
     "server_time",
@@ -23,5 +22,5 @@ class ServerTime(Resource):
         """
         Get current server time
         """
-        current_time = datetime.now().isoformat() + 'Z'
+        current_time = utc_now()
         return success_response({"server_time": current_time})

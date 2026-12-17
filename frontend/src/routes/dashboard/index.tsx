@@ -17,7 +17,7 @@ import PastEvents from 'routes/dashboard/PastEvents';
 import UpcomingEvents from 'routes/dashboard/UpcomingEvents';
 import EventCard from 'components/EventCard';
 import PageTitle from 'components/PageTitle';
-import { useServerTime } from '@/hooks/serverTime';
+import useServerTime from '@/hooks/serverTime';
 
 export default function Dashboard() {
   const { data, error } = useMyEvents();
@@ -26,12 +26,12 @@ export default function Dashboard() {
 
   const liveEvents = data?.filter(
     (event) => {
-      if (event.start_time && currentTime < new Date(event.start_time)) {
+      if (event.start_time && currentTime.now < new Date(event.start_time)) {
         // events that haven't started yet shouldn't be shown
         return false;
       }
 
-      if (event.end_time && currentTime > new Date(event.end_time)) {
+      if (event.end_time && currentTime.now > new Date(event.end_time)) {
         // events that have ended shouldn't be shown
         return false;
       }

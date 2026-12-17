@@ -1,4 +1,4 @@
-import { useServerTime } from '@/hooks/serverTime';
+import useServerTime from '@/hooks/serverTime';
 import { useCompetitionEvents } from '@/hooks/events';
 import type { Event } from '@/types';
 import {
@@ -62,7 +62,7 @@ export default function AvailableEvents() {
   }, [ events, search ]);
 
   const { upcomingEvents, groupedPastEvents } = useMemo(() => {
-    const now = currentTime;
+    const { now } = currentTime;
 
     const upcoming: Event[] = [];
     const past: Event[] = [];

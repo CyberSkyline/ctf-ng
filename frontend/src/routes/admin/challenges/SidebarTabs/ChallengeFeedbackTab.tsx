@@ -1,5 +1,5 @@
 import { radixTheme } from '@/grid';
-import { useServerTime } from '@/hooks/serverTime';
+import useServerTime from '@/hooks/serverTime';
 import { useChallengeFeedback } from '@/hooks/feedback';
 import type { Challenge, Feedback } from '@/types';
 import {
@@ -93,7 +93,7 @@ export default function ChallengeFeedbackTab({ challenge }: {challenge: Challeng
       .map((column) => column.getColId());
 
     gridRef.current.api.exportDataAsCsv({
-      fileName : `${currentTime.toISOString().slice(0, 10)} - ${challenge.name} Feedback.csv`,
+      fileName : `${currentTime.now.toISOString().slice(0, 10)} - ${challenge.name} Feedback.csv`,
       columnKeys,
     });
   };

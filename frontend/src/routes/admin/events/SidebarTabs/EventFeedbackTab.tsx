@@ -1,5 +1,5 @@
 import { radixTheme } from '@/grid';
-import { useServerTime } from '@/hooks/serverTime';
+import useServerTime from '@/hooks/serverTime';
 import { useEventFeedback } from '@/hooks/feedback';
 import type { Event, Feedback } from '@/types';
 import {
@@ -135,7 +135,7 @@ export default function EventFeedbackTab({ event }: {event: Event}) {
       .map((column) => column.getColId());
 
     gridRef.current.api.exportDataAsCsv({
-      fileName : `${currentTime.toISOString().slice(0, 10)} - ${event.name} Feedback.csv`,
+      fileName : `${currentTime.now.toISOString().slice(0, 10)} - ${event.name} Feedback.csv`,
       columnKeys,
     });
   };
