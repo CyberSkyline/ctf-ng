@@ -54,7 +54,6 @@ services:
       options:
         <<: *cloudwatch-options
         awslogs-group: /ctf-ng/${CTFD_ENVIRONMENT:?CTFD_ENVIRONMENT must be set}/ctfd
-    tty: true
     entrypoint: /bin/bash
     command: -c "cd /opt/CTFd && /opt/CTFd/conf/ctfd/run_production.sh"
 
