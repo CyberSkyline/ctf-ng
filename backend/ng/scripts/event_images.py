@@ -3,7 +3,6 @@
 import argparse
 import contextlib
 import io
-import logging
 import os
 import re
 import sys
@@ -27,23 +26,6 @@ args = parser.parse_args()
 PRESENT = "present"
 MISSING = "missing"
 UNREACHABLE = "unreachable"
-
-
-def normalize_image(image):
-    """Return the reference docker reports for an image: repo:tag (tag defaults to latest) or repo@digest."""
-    image = image.strip()
-    for prefix in ("docker.io/library/", "docker.io/"):
-        if image.startswith(prefix):
-            image = image[len(prefix):]
-            break
-
-    if "@" in image:
-        return image
-
-    # A colon before the last slash is a registry port, not a tag
-    if ":" not in image.rsplit("/", 1)[-1]:
-        image = f"{image}:latest"
-    return image
 
 
 def print_table(images, hosts, host_images):
@@ -79,41 +61,19 @@ def print_missing(images, missing):
         return
     print("\nMissing:")
     for image, host in missing:
-        print(f"  {image} on {host} (used by: {', '.join(sorted(images[image]))})")
+        print(f"  {image} on {host} (used by: {', '.join(sorted(images[image]['challenges'].values()))})")
 
 
 warnings.filterwarnings("ignore")
-logging.disable(logging.WARNING)
 with contextlib.redirect_stdout(io.StringIO()):
     app = create_app()
 
 with app.app_context():
+    from CTFd.plugins.ng.challenge.models.ContainerBlueprint import ContainerBlueprint
     from CTFd.plugins.ng.containers.utils.get_client import get_client
+    from CTFd.plugins.ng.containers.utils.images import get_docker_hosts, get_host_images
     from CTFd.plugins.ng.event.models.Event import Event
     from CTFd.utils import get_app_config
-
-    def get_docker_hosts():
-        # this should be the only place that needs to change when we bring back multihost
-        host = (get_app_config("DOCKER_HOST") or "").strip()
-        return [host] if host else []
-
-    def list_host_images(client):
-        """Return every repo:tag and repo@digest reference on a host."""
-        refs = set()
-        for image in client.api.images():
-            refs.update(image.get("RepoTags") or [])
-            refs.update(image.get("RepoDigests") or [])
-        return refs
-
-    def get_host_images(clients):
-        host_images = {}
-        for host, client in clients.items():
-            try:
-                host_images[host] = list_host_images(client)
-            except Exception as err:
-                print(f"Warning: could not list images on {host}: {type(err).__name__}: {err}")
-                host_images[host] = None
-        return host_images
 
     registry_auth = {}
 
@@ -178,12 +138,8 @@ with app.app_context():
     event = events[0]
     print(f"Event: {event.name} (id {event.id})")
 
-    # image -> names of the challenges that use it
-    images = {}
-    for challenge in event.challenges:
-        for blueprint in challenge.blueprints:
-            if blueprint.image and blueprint.image.strip():
-                images.setdefault(normalize_image(blueprint.image), set()).add(challenge.name)
+    # image -> {"events": {id: name}, "challenges": {id: name}}
+    images = ContainerBlueprint.collect_images(event.id)
 
     if not images:
         print("No container images are used by this event.")
@@ -197,7 +153,7 @@ with app.app_context():
     print(f"Hosts: {', '.join(hosts)}\n")
 
     clients = {host: get_client(host) for host in hosts}
-    host_images = get_host_images(clients)
+    host_images = get_host_images(hosts)
     unreachable = [host for host in hosts if host_images[host] is None]
 
     print_table(images, hosts, host_images)
@@ -235,7 +191,7 @@ with app.app_context():
 
     # Re-check the hosts so the final table reflects what actually landed
     print()
-    host_images = get_host_images(clients)
+    host_images = get_host_images(hosts)
     print_table(images, hosts, host_images)
     missing = get_missing(images, hosts, host_images)
     print_missing(images, missing)

@@ -40,6 +40,7 @@ socket.on('pull-progress', ({ id, percent } : { id: string | number, percent: nu
 
 socket.on('pull-success', ({ id } : { id: string | number }) => {
   mutate([ 'pull-status', id ], { status : 'success' }, false);
+  mutate('/admin/container/images'); // refresh which hosts have which images
 });
 
 socket.on('pull-fail', ({ id, error } : { id: string | number, error: string }) => {
