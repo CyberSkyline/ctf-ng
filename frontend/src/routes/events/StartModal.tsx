@@ -1,4 +1,4 @@
-import { COLOR_POSITIVE } from '@/constants';
+import { AI_POLICY, COLOR_POSITIVE } from '@/constants';
 import { startMyTeam, useEventStatus } from '@/hooks/events';
 import { useRegistration } from '@/hooks/users';
 import type { Event } from '@/types';
@@ -14,14 +14,21 @@ import { InfoCallout, WarningCallout } from 'components/Callouts';
 import FormField from 'components/FormField';
 import Modal from 'components/Modal';
 import RequireEventPermission from 'components/RequireEventPermission';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Controller, type FieldError } from 'react-hook-form';
 import { TbPlayerPlay } from 'react-icons/tb';
+
+interface StartFormValues {
+  acknowledge: boolean;
+  agreeAiPolicy: boolean;
+}
 
 export default function StartModal({ event }: {event: Event}) {
   const { isOngoing } = useEventStatus(event.id);
   const { team } = useRegistration(event.id);
   const isTeam = event.max_team_size > 1;
+  const requiresAiPolicy = !event.practice;
+  const aiPolicyId = useId();
 
   const handleStart = async () => startMyTeam(event.id);
 
@@ -83,7 +90,7 @@ export default function StartModal({ event }: {event: Event}) {
           ready to start the event, press the start button below.
         </Text>
       </Box>
-      <Modal
+      <Modal<StartFormValues>
         trigger={(
           <Button color={COLOR_POSITIVE} className="pulsate">
             <TbPlayerPlay />
@@ -175,6 +182,46 @@ export default function StartModal({ event }: {event: Event}) {
                 />
               )}
             </FormField>
+            {requiresAiPolicy && (
+              <>
+                <Box p="3" className="rounded-(--radius-3) bg-(--gray-a3)">
+                  <Text as="p" size="2" weight="bold" mb="1">AI Policy</Text>
+                  <Text as="p" size="2" id={aiPolicyId}>{AI_POLICY}</Text>
+                </Box>
+                <FormField label={null} error={errors?.agreeAiPolicy as FieldError}>
+                  {(injected) => (
+                    <Controller
+                      control={control}
+                      name="agreeAiPolicy"
+                      rules={{
+                        required : {
+                          value : true, message : 'You must agree to follow the AI policy to start this event',
+                        },
+                      }}
+                      defaultValue={false}
+                      render={({ field }) => (
+                        <Text as="label" size="2">
+                          <Flex gap="2">
+                            <Checkbox
+                              checked={field.value}
+                              onCheckedChange={(checked) => field.onChange(checked)}
+                              onBlur={field.onBlur}
+                              ref={field.ref}
+                              {...injected}
+                              aria-describedby={[ aiPolicyId, injected['aria-describedby'] ].filter(Boolean).join(' ')}
+                            />
+                            <Text>
+                              I have read the AI policy above and agree to follow it.
+                              {isTeam && ' I confirm that every member of my team has read it and agrees to follow it.'}
+                            </Text>
+                          </Flex>
+                        </Text>
+                      )}
+                    />
+                  )}
+                </FormField>
+              </>
+            )}
           </>
         )}
       </Modal>

@@ -90,3 +90,8 @@ export const NOTIF_TYPE = {
 export const OTHER_TAXONOMY = 'Tags';
 
 export const PC_YEAR = '8'; // PC8
+
+export const AI_POLICY = 'Players may use artificial intelligence (AI) tools for research, analysis, or code generation; however, '
+  + 'players are strictly prohibited from using any AI agent, script, automated tool, or external resource to directly interact with, '
+  + 'submit commands to, or manipulate the competition platform or its interfaces on their behalf. '
+  + 'All actions on the competition platform must be performed manually by the player.';
