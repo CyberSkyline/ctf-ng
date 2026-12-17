@@ -16,7 +16,8 @@ install_plugin_deps() {
 start_dev() {
   # kill any orphaned celery workers to prevent OOM
   pkill -f 'celery.*worker' || true
-  celery -A CTFd.plugins.ng.containers.tasks worker --loglevel=INFO &
+  # gevent pool: CTFd/__init__.py monkey-patches gevent on import, which deadlocks the default prefork pool
+  celery -A CTFd.plugins.ng.containers.tasks worker -P gevent -c 10 --loglevel=INFO &
   python serve_debug.py
 }
 
@@ -49,7 +50,8 @@ start_prod() {
 
   # kill any orphaned celery workers to prevent OOM
   pkill -f 'celery.*worker' || true
-  celery -A CTFd.plugins.ng.containers.tasks worker --loglevel=INFO &
+  # gevent pool: CTFd/__init__.py monkey-patches gevent on import, which deadlocks the default prefork pool
+  celery -A CTFd.plugins.ng.containers.tasks worker -P gevent -c 10 --loglevel=INFO &
 
   # Start CTFd
   echo "Starting CTFd"
