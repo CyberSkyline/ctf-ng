@@ -9,6 +9,8 @@ from ..utils.challenge_yaml import EnvVarRenderer
 
 from ...core.utils.validator import BaseValidator
 from ...containers.utils.get_client import get_client
+from ...event.models.Event import Event
+from .Challenge import Challenge
 
 from cyber_skyline.chall_parser.compose.service import ServiceNetwork
 
@@ -72,6 +74,27 @@ class ContainerBlueprint(db.Model):
     @classmethod
     def get_for_challenge(cls, challenge_id: int):
         return cls.query.filter_by(challenge_id=challenge_id).all()
+
+    @classmethod
+    def collect_images(cls, event_id: int | None = None) -> dict[str, dict]:
+        """
+        Collect the images used by challenge blueprints, optionally limited to one event.
+        Returns image -> {"events": {id: name}, "challenges": {id: name}}.
+        """
+        query = (
+            db.session.query(cls.image, Challenge.id, Challenge.name, Event.id, Event.name)
+            .join(Challenge, cls.challenge_id == Challenge.id)
+            .join(Event, Challenge.event_id == Event.id)
+        )
+        if event_id is not None:
+            query = query.filter(Event.id == event_id)
+
+        images = {}
+        for image, challenge_id, challenge_name, event_id_, event_name in query.all():
+            entry = images.setdefault(image, {"events": {}, "challenges": {}})
+            entry["events"][event_id_] = event_name
+            entry["challenges"][challenge_id] = challenge_name
+        return images
 
     @classmethod
     def validate(cls, data: dict[str, Any]) -> dict[str, Any]:

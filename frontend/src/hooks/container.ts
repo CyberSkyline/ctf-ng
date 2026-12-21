@@ -1,5 +1,10 @@
 import { apiMutation } from '@/fetchers';
-import type { ContainerInstance, ContainerStatus, Deployment } from '@/types';
+import type {
+  ContainerImageListing,
+  ContainerInstance,
+  ContainerStatus,
+  Deployment,
+} from '@/types';
 import useSWR, { mutate } from 'swr';
 
 export function useCurrentChallengeId() {
@@ -111,10 +116,23 @@ export function pullVNCImage() {
   });
 }
 
+export function useContainerImages() {
+  return useSWR<ContainerImageListing, Error>('/admin/container/images');
+}
+
+/**
+ * Pulls an image onto every docker host. Progress arrives over the socket with the image as the pull status id.
+ */
+export function pullContainerImage(image: string) {
+  return apiMutation('/admin/container/images/pull', { image }, {
+    method : 'POST',
+  });
+}
+
 /**
  * Gets image pull status based on a blueprint ID.
  * data is undefined if no pull was requested.
- * @param id blueprint ID, or "VNC" for the VNC image.
+ * @param id blueprint ID, "VNC" for the VNC image, or the image name for pulls from the images page.
  */
 export function useImagePullStatus(id: string | number) {
   return useSWR<
