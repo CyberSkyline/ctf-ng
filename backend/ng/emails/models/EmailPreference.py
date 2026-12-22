@@ -15,6 +15,7 @@ from ...core.utils.validator import BaseValidator
 
 class EmailCategory(str, Enum):
     UNKNOWN = "unknown"
+    MARKETING_EMAILS = "marketing_emails"
     SUPPORT_EMAILS = "support_emails"
     TEAM_EMAILS = "team_emails"
 
@@ -34,7 +35,8 @@ class EmailPreference(db.Model):
             EmailCategory,
             values_callable = lambda t: [str(item.value) for item in t],
             unknown_value = EmailCategory.UNKNOWN,
-            native_enum = False
+            native_enum = False,
+            length = 64
         ),
         nullable = False
     )
