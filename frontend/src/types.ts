@@ -53,6 +53,7 @@ export interface User {
 }
 
 export interface EmailPreferences {
+  marketing_emails: boolean,
   support_emails: boolean,
   team_emails: boolean,
 }

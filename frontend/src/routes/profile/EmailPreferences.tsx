@@ -16,6 +16,7 @@ import { setMyEmailPreferences, useMyEmailPreferences } from '@/hooks/users';
 import type { EmailPreferences as EmailPreferencesType } from '@/types';
 
 const EMAIL_PREFERENCE_FIELDS: { name: keyof EmailPreferencesType, label: string }[] = [
+  { name : 'marketing_emails', label : 'Marketing emails' },
   { name : 'support_emails', label : 'Support ticket updates' },
   { name : 'team_emails', label : 'Team membership updates' },
 ];

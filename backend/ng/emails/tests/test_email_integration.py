@@ -411,3 +411,34 @@ class TestEmailSendingSmartRouting:
             )
 
             mock_ses.send_email.assert_not_called()
+
+    def test_marketing_email_preference_saved(
+        self,
+        app,
+        user,
+    ):
+        """
+        Test that marketing email preference can be saved and retrieved
+        """
+        with app.app_context():
+            # Initially, the preference should be enabled (default)
+            # If the record is not found, it should return True (opt-out model)
+            assert EmailPreference.is_enabled(
+                user.id, EmailCategory.MARKETING_EMAILS
+            ) is True
+
+            # Test setting the preference to disabled (opted out)
+            EmailPreference.set_preference(
+                user.id, EmailCategory.MARKETING_EMAILS, enabled = False
+            )
+            assert EmailPreference.is_enabled(
+                user.id, EmailCategory.MARKETING_EMAILS
+            ) is False
+
+            # A previously disabled preference should be re-enabled when set to True
+            EmailPreference.set_preference(
+                user.id, EmailCategory.MARKETING_EMAILS, enabled = True
+            )
+            assert EmailPreference.is_enabled(
+                user.id, EmailCategory.MARKETING_EMAILS
+            ) is True

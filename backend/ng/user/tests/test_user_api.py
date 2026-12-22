@@ -733,3 +733,35 @@ def test_user_serialize_is_sso(admin_client, user_factory, db_session):
 
     sso_res = admin_client.get(f"/ng/admin/users/{sso.id}")
     assert sso_res.get_json()["data"]["is_sso"] is True
+
+def test_user_email_preferences_update(logged_in_client):
+    """
+    Test updating the current user's email preferences
+    """
+    # Opt-out model. No db records should exist, so each defaults to True.
+    response = logged_in_client.get("/ng/users/me/email-preferences")
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["success"] is True
+    prefs = data["data"]
+    assert prefs["marketing_emails"] is True
+    assert prefs["support_emails"] is True
+    assert prefs["team_emails"] is True
+
+    # Update the preferences
+    response = logged_in_client.put(
+        "/ng/users/me/email-preferences",
+        json={
+            "marketing_emails": False,
+            "support_emails": False,
+            "team_emails": True
+        }
+    )
+
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["success"] is True
+    prefs = data["data"]
+    assert prefs["marketing_emails"] is False
+    assert prefs["support_emails"] is False
+    assert prefs["team_emails"] is True
