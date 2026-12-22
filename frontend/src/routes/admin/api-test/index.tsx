@@ -25,18 +25,22 @@ export default function AdminApiTest() {
   const [ response, setResponse ] = useState<string | null>(null);
   const [ error, setError ] = useState<string | null>(null);
 
+  const isDev = window.init.environment === 'development';
+
   return (
     <Container size="4">
       <PageTitle page="Admin API Test" />
       <Flex direction="column" gap="4">
-        <Box>
-          <Button color={COLOR_POSITIVE} asChild>
-            <Link to="/ng/docs" target="_blank">
-              API Documentation
-              <NewTabIndicator />
-            </Link>
-          </Button>
-        </Box>
+        {isDev && (
+          <Box>
+            <Button color={COLOR_POSITIVE} asChild>
+              <Link to="/ng/docs" target="_blank">
+                API Documentation
+                <NewTabIndicator />
+              </Link>
+            </Button>
+          </Box>
+        )}
 
         <Flex direction="row" gap="4">
           <Select.Root
