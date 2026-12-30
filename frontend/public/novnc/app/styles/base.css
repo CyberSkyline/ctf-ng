@@ -590,7 +590,9 @@ html {
 }
 
 /* Clipboard */
-:root:not(.noVNC_connected) #noVNC_clipboard_button {
+/* CTF-NG: always hidden, clipboard is disabled in the workspace image
+   (upstream only hides this while disconnected) */
+#noVNC_control_bar #noVNC_clipboard_button {
     display: none;
 }
 #noVNC_clipboard_text {
