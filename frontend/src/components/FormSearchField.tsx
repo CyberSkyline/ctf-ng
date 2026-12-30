@@ -1,4 +1,3 @@
-import type { IDatasource } from 'ag-grid-community';
 import {
   Controller,
   type Control,
@@ -8,7 +7,7 @@ import {
   type RegisterOptions,
 } from 'react-hook-form';
 import FormField from 'components/FormField';
-import SearchField, { type SearchFieldProps } from './SearchField';
+import SearchField, { type SearchDatasource, type SearchFieldProps } from './SearchField';
 
 export type FormSearchFieldProps<
   T extends FieldValues,
@@ -19,7 +18,7 @@ export type FormSearchFieldProps<
   label: string;
   rules?: RegisterOptions<T>;
   error?: FieldError;
-  datasource: IDatasource | Item[];
+  datasource: SearchDatasource | Item[];
 } & Omit<SearchFieldProps<Item>, 'value' | 'onChange' | 'datasource'>;
 
 export default function FormSearchField<

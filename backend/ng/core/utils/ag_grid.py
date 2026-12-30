@@ -36,7 +36,7 @@ def _values(cond):
     """(value, upper bound) for a condition."""
     if cond.get("filterType") == "date":
         def parse(s):
-            return datetime.strptime(s, "%Y-%m-%d %H:%M:%S") if s else None
+            return datetime.strptime(s, "%Y-%m-%d") if s else None  # ag-grid sends date-only values
         return parse(cond.get("dateFrom")), parse(cond.get("dateTo"))
     return cond.get("filter"), cond.get("filterTo")
 

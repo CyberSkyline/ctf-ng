@@ -95,8 +95,8 @@ class Test_Filter:
             "start_timestamp": {
                 "filterType": "date",
                 "type": "inRange",
-                "dateFrom": "2024-01-01 00:00:00",
-                "dateTo": "2024-03-01 00:00:00",
+                "dateFrom": "2024-01-01",
+                "dateTo": "2024-03-01",
             }
         }
         assert names(apply_filter_model(base_query(), fm, COLUMN_MAP)) == ["Apple"]
@@ -151,20 +151,20 @@ class Test_Filter:
         assert names(apply_filter_model(base_query(), fm, COLUMN_MAP)) == ["Cherry"]
 
     def test_date_equals(self, grid_teams):
-        fm = {"start_timestamp": {"filterType": "date", "type": "equals", "dateFrom": "2024-01-10 00:00:00"}}
+        fm = {"start_timestamp": {"filterType": "date", "type": "equals", "dateFrom": "2024-01-10"}}
         assert names(apply_filter_model(base_query(), fm, COLUMN_MAP)) == ["Apple"]
 
     def test_date_not_equal(self, grid_teams):
         # NULL rows count as "not equal" too, matching ag-grid's blank-cell semantics.
-        fm = {"start_timestamp": {"filterType": "date", "type": "notEqual", "dateFrom": "2024-01-10 00:00:00"}}
+        fm = {"start_timestamp": {"filterType": "date", "type": "notEqual", "dateFrom": "2024-01-10"}}
         assert sorted(names(apply_filter_model(base_query(), fm, COLUMN_MAP))) == ["Banana", "Cherry"]
 
     def test_date_less_than(self, grid_teams):
-        fm = {"start_timestamp": {"filterType": "date", "type": "lessThan", "dateFrom": "2024-06-01 00:00:00"}}
+        fm = {"start_timestamp": {"filterType": "date", "type": "lessThan", "dateFrom": "2024-06-01"}}
         assert names(apply_filter_model(base_query(), fm, COLUMN_MAP)) == ["Apple"]
 
     def test_date_greater_than(self, grid_teams):
-        fm = {"start_timestamp": {"filterType": "date", "type": "greaterThan", "dateFrom": "2024-03-01 00:00:00"}}
+        fm = {"start_timestamp": {"filterType": "date", "type": "greaterThan", "dateFrom": "2024-03-01"}}
         assert names(apply_filter_model(base_query(), fm, COLUMN_MAP)) == ["Banana"]
 
     def test_date_not_blank(self, grid_teams):

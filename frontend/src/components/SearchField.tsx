@@ -12,7 +12,7 @@ import {
   Text,
   TextField,
 } from '@radix-ui/themes';
-import type { IDatasource } from 'ag-grid-community';
+import type { IDatasource, IGetRowsParams } from 'ag-grid-community';
 import {
   useState,
   useCallback,
@@ -37,11 +37,19 @@ import { announce } from 'components/LiveAnnouncer';
 import { Popover as PopoverPrimitive } from 'radix-ui';
 import useSWRInfinite from 'swr/infinite';
 
+/**
+ * A paged datasource the search field can query. Same shape as ag-grid's IDatasource,
+ * but getRows is called outside a grid, so its params carry no grid `api`.
+ */
+export interface SearchDatasource extends Omit<IDatasource, 'getRows'> {
+  getRows(params: Omit<IGetRowsParams, 'api'>): void;
+}
+
 interface BaseProps<T> extends Omit<TextField.RootProps, 'value' | 'onChange'> {
   /**
-   * Where to get search results. either a list of T[], or an IDatasource that can provide pages asynchronously.
+   * Where to get search results. either a list of T[], or a SearchDatasource (e.g. an ag-grid IDatasource) that can provide pages asynchronously.
    */
-  datasource: IDatasource | T[];
+  datasource: SearchDatasource | T[];
   /**
    * Key of T used to get item values (what's used in value/onChange.)
    */
@@ -132,7 +140,7 @@ export type SearchFieldProps<
 const BLOCK_SIZE = 20;
 
 function useSearchResults<T extends Record<string, unknown>>(
-  datasource: IDatasource | T[],
+  datasource: SearchDatasource | T[],
   query: string | null,
   labelKey: string,
   staticFilter?: Record<string, unknown>,
